@@ -18,3 +18,5 @@ hardware/*/*/fab/
 
 # Superpowers plan workspaces
 .superpowers/
+__pycache__/
+.pytest_cache/
