@@ -1,10 +1,10 @@
 # Cajonera modular inteligente — Especificación funcional
 
-Versión 1.0 · Octubre 2026 · **Qué hace el sistema**, no cómo está construido
+Versión 1.1 · Noviembre 2026 · **Qué hace el sistema**, no cómo está construido
 
 > **Alcance de este documento.** Define el comportamiento observable del sistema: qué hace, qué ve el usuario y qué debe pasar cuando algo falla. **No contiene pines, valores de componentes ni referencias de fabricante.** Si un cambio de hardware obliga a editar este documento, es que el cambio altera el comportamiento del producto — y eso merece una decisión consciente.
 >
-> El cómo está en `02_diseno_hardware.md`, `03_diseno_pcb.md` y `04_diseno_software.md`.
+> El cómo está en `02_diseno_hardware.md`, `03_diseno_pcb.md` y `04_diseno_software.md`. La integración con el inventario (InvenTree, Alexa), en `09_gestion_inventario.md`.
 
 ---
 
@@ -25,8 +25,8 @@ Un taller o un escritorio acumulan cientos de componentes pequeños — resisten
 | **F1** | Cada cajón puede iluminarse individualmente, en cualquier color, por orden del sistema |
 | **F2** | El sistema detecta cuándo un cajón se abre y cuándo se cierra |
 | **F3** | Al abrir un cajón, su interior se ilumina en blanco |
-| **F4** | Cada cajón tiene asociada una descripción de su contenido, editable por el usuario |
-| **F5** | El usuario puede buscar por texto o por voz; los cajones que coinciden se iluminan |
+| **F4** | El contenido de cada cajón (piezas y existencias) está en **InvenTree**: cada cajón es una ubicación, nombrada por su posición en la matriz (A1, B3…). Ver `09_gestion_inventario.md` |
+| **F5** | El usuario puede buscar por texto o por voz; el sistema consulta InvenTree, dice en qué cajón está y los cajones que coinciden se iluminan |
 | **F6** | El sistema sabe en qué posición física (x, y) está cada cajón, y lo descubre **sin que el usuario lo configure** |
 | **F7** | Al añadir un cajón nuevo, el sistema lo detecta y lo sitúa automáticamente, sin reiniciar nada |
 | **F8** | El usuario ve una representación gráfica de la cajonera que refleja su disposición real |
@@ -53,7 +53,21 @@ Un taller o un escritorio acumulan cientos de componentes pequeños — resisten
 | **R3** | Un cajón mal conectado o mal configurado se señaliza al usuario; no deja el sistema inservible |
 | **R4** | Es físicamente imposible conectar un cable entre cajones en una orientación incorrecta |
 | **R5** | El sistema se recupera solo tras un corte de luz o un reinicio del controlador |
-| **R6** | La descripción del contenido de los cajones sobrevive a reinicios |
+| **R6** | El contenido de los cajones sobrevive a reinicios: vive en InvenTree, no en la cajonera |
+
+### 2.4 De inventario
+
+Detalle y diagramas en `09_gestion_inventario.md` §1.1.
+
+| # | Requisito |
+|---|---|
+| **I1** | InvenTree es la **única** fuente del inventario: piezas, existencias, mínimos y ubicación |
+| **I2** | Cada cajón es una ubicación de InvenTree, nombrada por su posición en la matriz (A1, B3…) |
+| **I3** | Buscar por voz (Alexa) o por texto (panel de HA) da **el mismo resultado** y enciende el cajón |
+| **I4** | Se pueden registrar retiradas por voz ("he cogido 3…") **y desde el panel de HA**, y se descuentan en InvenTree |
+| **I5** | Una pieza por debajo de su mínimo se avisa por voz (si la operación vino de Alexa) y se marca en rojo en el panel |
+| **I6** | Si un cajón cambia de sitio, su ubicación en InvenTree **se renombra sola**, conservando las existencias |
+| **I7** | Si Home Assistant no responde, Alexa **todavía sabe decir dónde está algo** (sin encender nada) |
 
 ---
 
@@ -92,6 +106,10 @@ Cada cajón tiene un indicador visible por delante (con el cajón cerrado) y que
 | **Sin dirección asignada** | Ámbar parpadeante | **El propio cajón** |
 | **Error** (dirección duplicada, mal conectado) | Rojo parpadeante | El controlador |
 | **Identificar** | Parpadeo rápido o arcoíris | El controlador |
+| **Buscado, quedan pocos** | Azul y naranja alternando | El controlador (`09` §7.2, S1) |
+| **Retirada confirmada** | 2 destellos verdes, o naranja si queda poco; luego vuelve a lo anterior | El controlador (S2) |
+| **Varios resultados** | Un color por pieza: azul, cian, magenta | El controlador (S3) |
+| **Fin de búsqueda cerca** | El parpadeo se atenúa los últimos 5 s | El controlador (S4) |
 
 **Regla de prioridad:** lo que decide el propio cajón manda sobre lo que pida el controlador. Es lo que garantiza **R1**.
 
@@ -118,7 +136,7 @@ Cada cajón tiene un indicador visible por delante (con el cajón cerrado) y que
 | Un cable conectado a la cara equivocada | El controlador detecta una conexión incoherente (no recíproca) y la marca como error de montaje |
 | Un módulo declara pareja donde no tiene vecino | El controlador lo avisa como error de montaje |
 | El controlador no responde | Los cajones siguen iluminándose al abrirse (**R1**). Se pierde la búsqueda |
-| Corte de alimentación | Al volver, el sistema se redescubre solo y recupera las descripciones de contenido (**R5**, **R6**) |
+| Corte de alimentación | Al volver, el sistema se redescubre solo; el contenido sigue en InvenTree (**R5**, **R6**) |
 | Un módulo se cuelga | Se reinicia solo y vuelve a responder |
 
 ---
@@ -128,7 +146,7 @@ Cada cajón tiene un indicador visible por delante (con el cajón cerrado) y que
 ### 5.1 Búsqueda
 
 1. El usuario escribe o dice qué busca ("condensadores de 100 nanos").
-2. El sistema busca ese texto en las descripciones de todos los cajones.
+2. El sistema busca ese texto en el inventario (InvenTree) y averigua en qué cajones está.
 3. Los que coinciden **parpadean en azul**.
 4. La búsqueda termina cuando se abre uno de ellos, o a los **30 segundos**.
 
@@ -172,7 +190,7 @@ Un cajón 2×1 son dos módulos emparejados. El comportamiento esperado:
 | En Home Assistant | aparece como **un solo cajón** |
 | Al buscarlo | se iluminan los dos módulos, con el mismo color |
 | Al abrirlo | los dos se iluminan en blanco, cada uno por su cuenta (**R1**) |
-| Su descripción de contenido | una sola, compartida |
+| Su ubicación en el inventario | una sola, con el nombre del módulo principal |
 | Si el emparejamiento no es coherente con el mapa | error de montaje, se avisa |
 
 ### 5.4 Límites operativos
@@ -195,12 +213,14 @@ Por cada cajón:
 |---|---|
 | Luz | Encender en cualquier color o efecto |
 | Sensor de apertura | Saber si está abierto |
-| Texto de contenido | Describir lo que guarda |
+| Nombre en la matriz | A1, B3…: el mismo que su ubicación en InvenTree |
+| Existencias bajas | Marcado en rojo en el panel si guarda una pieza por debajo de su mínimo |
 | Posición y tamaño | Dibujar la cajonera |
 
 Y a nivel de sistema:
 
 - **Buscar contenido**: la acción principal, por texto o por voz.
+- **Retirar existencias**: "he cogido 3 tornillos M3" por voz, o desde el panel.
 - **Panel gráfico**: una cuadrícula que refleja la disposición real. Al tocar un cajón, se identifica parpadeando.
 - **Redescubrir**: forzar un nuevo mapeo.
 - **Avisos**: cajones nuevos, direcciones duplicadas, errores de montaje, módulos desconectados.
@@ -214,7 +234,6 @@ Decisiones explícitas sobre lo que el sistema **no** hace, para evitar que crez
 | No hace | Por qué |
 |---|---|
 | Detectar automáticamente qué hay dentro de un cajón | Requeriría sensores o visión; el contenido lo describe el usuario |
-| Contar unidades o avisar de existencias bajas | Misma razón |
 | Funcionar sin el controlador para búsquedas | La búsqueda necesita coordinación central. Solo la luz al abrir es autónoma (**R1**) |
 | Cerrar o abrir cajones por sí mismo | No hay actuadores; es una cajonera, no un robot |
 | Identificar quién abre un cajón | Sin interés para el caso de uso |
@@ -235,6 +254,6 @@ El proyecto está terminado cuando todo esto se cumple con hardware real:
 | **A6** | Reordenar físicamente los cajones y redescubrir da el mapa correcto |
 | **A7** | Montar dos cajones con la misma dirección produce un aviso claro en HA |
 | **A8** | Un cajón 2×1 aparece como un solo cajón y sus dos módulos se iluminan juntos |
-| **A9** | Tras un corte de luz, el sistema se recupera solo con las descripciones intactas |
+| **A9** | Tras un corte de luz, el sistema se recupera solo y las ubicaciones de InvenTree siguen asignadas a sus cajones |
 | **A10** | 24 horas de funcionamiento continuo sin reinicios inesperados |
 | **A11** | 100 aperturas y cierres de un cajón sin un solo fallo de detección |

@@ -18,13 +18,15 @@ Versión 2.0 · Octubre 2026 · **Arquitectura, componentes y decisiones técnic
                               │  GND · 5V · DATA · SENSE · GND · 5V
                               ▼
    ┌────────┬────────┬────────┬────────┐
-   │ Módulo │ Módulo │ Módulo │ Módulo │   Cada módulo:
+ B │ Módulo │ Módulo │ Módulo │ Módulo │   Cada módulo:
    │  #12   │  #07   │  #21   │  #22   │   · 1 micro CH32V003
    ├────────┼────────┼────────┼────────┤   · 1 LED RGB
-   │  BASE  │ Módulo │ Módulo │ Módulo │   · 1 final de carrera
+ A │  BASE  │ Módulo │ Módulo │ Módulo │   · 1 final de carrera
    │ (ESP)  │  #03   │  #04   │  #05   │   · 4 conectores (una por cara)
    └────────┴────────┴────────┴────────┘
-             #21 y #22 emparejados = un cajón 2×1
+       1        2        3        4
+   #21 y #22 emparejados = un cajón 2×1 (B3)
+   La base va en la esquina inferior izquierda: es el cajón A1 (09_gestion_inventario.md §3)
 ```
 
 **Un módulo = una unidad de retícula.** No existe una placa "2×1": un cajón doble son dos módulos idénticos emparejados (§4.3).
@@ -267,7 +269,7 @@ Cada salto entre módulos pasa por dos contactos IDC y unos centímetros de cabl
 **Mitigaciones:**
 
 1. Límite de brillo y de LED encendidos a la vez (10) en el controlador.
-2. Colocar la base **en el centro** de la cajonera, no en una esquina.
+2. ~~Colocar la base en el centro.~~ **La base va en la esquina inferior izquierda** (cajón A1): lo exige la matriz de nombres de `09_gestion_inventario.md` §3.1, y así solo necesita conectores en dos caras. Se acepta más caída de tensión en el cajón más lejano; la mitigación es el punto 1.
 3. Si la cajonera crece mucho, un segundo módulo de alimentación (como la base, sin ESP32).
 
 ---
@@ -297,7 +299,7 @@ Cada salto entre módulos pasa por dos contactos IDC y unos centímetros de cabl
 | Comando | Qué hace |
 |---|---|
 | `PING` | Responde con dirección, versión de firmware, emparejamiento y estado del cajón |
-| `SET_LED` | Cambia color o efecto (fijo, parpadeo, fundido, apagado) |
+| `SET_LED` | Cambia color o efecto (fijo, parpadeo, fundido, apagado, **alternar dos colores**, **N destellos y volver al estado anterior**). Los dos últimos los pide la señalización de inventario (`09_gestion_inventario.md` §7) |
 | `GET_STATE` | Estado del cajón y avisos pendientes (p. ej. "vecino nuevo") |
 | `SENSE_DRIVE n` | Pone a 0 el SENSE número n |
 | `SENSE_RELEASE` | Suelta todos los SENSE |
@@ -374,7 +376,7 @@ Cada salto entre módulos pasa por dos contactos IDC y unos centímetros de cabl
 
 El LED RGB y el final de carrera de la base se prueban con `base_rgb_led` (`07_pruebas_banco.md`).
 
-El pull-up de 4,7 kΩ va de DATA a **3V3 de la SuperMini** (único del sistema). Los cuatro SENSE de la base van a sus cuatro box header, igual que en un módulo.
+El pull-up de 4,7 kΩ va de DATA a **3V3 de la SuperMini** (único del sistema). Los cuatro SENSE de la base van a sus cuatro box header, igual que en un módulo. Como la base va en la esquina inferior izquierda (§7.5), **solo se usan los conectores derecho (R) y superior (U)**; los de la izquierda y abajo pueden no montarse.
 
 ---
 
@@ -455,6 +457,6 @@ Un cajón 2×1 son dos módulos: ~5,4 €, menos el filamento compartido.
 | Reinicios al enchufar en marcha | Poca capacidad por módulo, 1000 µF en la base, 1 kΩ en DATA y SENSE |
 | El LED RGB comprado no es de ánodo común | Comprobar la polaridad en la ficha y probar uno en protoboard antes de pedir las placas |
 | Direcciones duplicadas | Detección por CRC y aviso en HA; casilla de dirección en la serigrafía |
-| Caída de tensión en cajoneras grandes | Límite de brillo, base en el centro, segundo módulo de alimentación |
+| Caída de tensión en cajoneras grandes | Límite de brillo y de LED encendidos, segundo módulo de alimentación. La base va en una esquina (§7.5), así que no se puede contar con centrarla |
 | Medidas de los conectores distintas a las previstas | Diseño paramétrico; **medir antes de modelar** |
 | Stock del micro | El CH32V003F4P6 se ha agotado en LCSC alguna vez. Comprar con margen |

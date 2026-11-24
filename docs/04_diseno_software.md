@@ -53,8 +53,10 @@ Modular_Drawers/
 │   ├── components/cajonera/     ← componente externo (fase 7)
 │   └── cajonera.yaml
 └── homeassistant/
-    ├── scripts.yaml
-    └── dashboard.yaml
+    ├── custom_components/cajonera/  ← integración propia: InvenTree, búsqueda, retirada (09)
+    │   └── logic/                   ← Python puro, probado con pytest
+    ├── www/cajonera-card.js         ← tarjeta del panel
+    └── tests/
 ```
 
 > **`bus.h` tiene que ser un único archivo compartido** por los dos proyectos. El formato de trama y el CRC duplicados en dos sitios es una fuente garantizada de fallos difíciles de diagnosticar.
@@ -181,6 +183,7 @@ Implementa el algoritmo de `02_diseno_hardware.md` §9.2. Con un módulo por uni
 | Conexión recíproca (si A ve a B por la derecha, B debe ver a A por la izquierda) | error de montaje |
 | Un módulo declara pareja donde no tiene vecino | error de montaje |
 | Un módulo sin camino hasta la base | "sin posición", pero sigue funcionando |
+| Un módulo con x < 0 o y < 0 (a la izquierda o por debajo de la base) | error de montaje **fuera de la retícula**: no tiene nombre en la matriz (`09` §3.1) |
 
 ### 4.3 Agrupación de cajones
 
@@ -228,23 +231,22 @@ Por cada **cajón** (no por módulo):
 |---|---|
 | `light.cajon_NN` | RGB con efectos de parpadeo |
 | `binary_sensor.cajon_NN_abierto` | Estado del cajón |
-| `text.cajon_NN_contenido` | Descripción; **persistida en el ESP32** (requisito R6) |
 | `sensor.cajon_NN_x`, `_y`, `_tamano` | Para dibujar la cajonera |
+| `sensor.cajon_NN_nombre` | Nombre en la matriz (A1, B3…), **calculado por el controlador** a partir de la posición (`09` §3.1). Es el nombre de su ubicación en InvenTree |
+
+El contenido del cajón **no** se publica desde el ESP32: vive en InvenTree (`09_gestion_inventario.md`).
 
 Y a nivel de sistema: un botón **"Redescubrir cajonera"** y entidades de aviso para cajones nuevos, direcciones duplicadas y errores de montaje.
 
-### 5.2 Búsqueda
+### 5.2 Búsqueda y existencias
 
-Script `buscar_componente`:
+La búsqueda y la retirada de existencias las hace la integración propia `cajonera` de HA contra **InvenTree**. Sus puntos de entrada son los servicios `cajonera.inventario_buscar` y `cajonera.inventario_retirar`, que usan igual el panel y Alexa (a través de la Lambda). Todo el detalle, con diagramas, está en **`09_gestion_inventario.md`**.
 
-1. Recibe un texto ("10k").
-2. Lo busca en el `text` de contenido de cada cajón.
-3. Hace parpadear en azul los que coinciden.
-4. Los apaga al abrirse uno, o a los 30 s.
+Lo que le toca al controlador:
 
-**Assist (voz):** un intent personalizado del tipo *"¿dónde están las {cosa}?"* que llama al script.
-
-**Panel:** una tarjeta con la cuadrícula dibujada a partir de las posiciones X/Y, el color de cada cajón y su contenido. Al tocar un cajón, se identifica parpadeando.
+1. Recibir la lista de cajones buscados (y su modo de señalización) y encenderlos.
+2. Llevar el temporizador de 30 s y cancelar la búsqueda cuando se abre uno (`09` §7.5).
+3. Publicar el nombre en la matriz de cada cajón.
 
 ### 5.3 Plan B
 

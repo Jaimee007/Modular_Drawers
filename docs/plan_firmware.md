@@ -354,7 +354,7 @@ Deja el sistema funcionando **24 horas**:
 |---|---|
 | `light.cajon_NN` | RGB, con efectos de parpadeo |
 | `binary_sensor.cajon_NN_abierto` | Estado del cajón |
-| `text.cajon_NN_contenido` | Lo que guarda; se queda guardado en el ESP32 |
+| `sensor.cajon_NN_nombre` | Nombre en la matriz (A1, B3…), calculado a partir de la posición (`09_gestion_inventario.md` §3.1) |
 | `sensor.cajon_NN_x`, `sensor.cajon_NN_y`, `sensor.cajon_NN_tamano` | Posición y tamaño |
 
 Además, un botón "Redescubrir cajonera".
@@ -380,13 +380,7 @@ Commit "Integración ESPHome".
 
 ## Fase 8 · Búsqueda, panel y voz
 
-1. **Script `buscar_componente`:**
-   1. Recibe un texto, por ejemplo "10k".
-   2. Busca ese texto en el contenido (`text`) de cada cajón.
-   3. Hace parpadear en azul los cajones que coinciden.
-   4. Los apaga al abrirlos o a los 30 s.
-2. **Panel:** una tarjeta con la cuadrícula dibujada a partir de las posiciones X/Y, el color de cada cajón y su contenido. Al tocar un cajón, se identifica (parpadea).
-3. **Assist:** un intent personalizado del tipo "¿dónde están las {cosa}?" que llama al script.
+La búsqueda, la retirada de existencias, el panel y la voz están en **`09_gestion_inventario.md`**, y su primera implementación (contra cajones simulados, sin esperar a esta fase) en `docs/superpowers/plans/2026-11-24-inventario-ha-inventree.md`. En esta fase se **sustituye el simulador** de la integración `cajonera` por las entidades reales de ESPHome de la fase 7.
 
 **✅ Prueba de aceptación:** escribes o dices "resistencias de 10k" y se ilumina el cajón correcto. Al abrirlo, se pone en verde y después en blanco.
 

@@ -16,6 +16,7 @@ Cada documento responde a una sola pregunta. Si dos documentos parecen decir cos
 | 02 | [diseño de hardware](docs/02_diseno_hardware.md) | **¿Cómo está construido?** Arquitectura, bus, LED, alimentación, mecánica, **pines del ESP32** | …se cambia un componente o una decisión técnica |
 | 03 | [diseño de PCB](docs/03_diseno_pcb.md) | **¿Cómo son las placas?** Esquemático, layout, pedido a JLCPCB | …se rediseña una placa |
 | 04 | [diseño de software](docs/04_diseno_software.md) | **¿Cómo es el código?** Firmware del módulo y de la base, Home Assistant | …cambia el firmware |
+| 09 | [gestión de inventario](docs/09_gestion_inventario.md) | **¿Cómo se integra con InvenTree, HA y Alexa?** Búsqueda, existencias, matriz A1/B3, señalización | …cambia la integración |
 
 ### Montaje y pruebas (lo que se hace en el banco)
 
@@ -48,6 +49,7 @@ Cada documento responde a una sola pregunta. Si dos documentos parecen decir cos
 | `firmware/base_test/` | Firmware del ESP32-C3. Un entorno por programa (`base_<función>`) |
 | `firmware/common/bus.h` | Protocolo y CRC, **compartido** por los dos proyectos |
 | `Hardware/` | Proyectos de KiCad: `modulo_cajon`, `devboard_ch32v003` y las hojas de simulación |
+| `homeassistant/` | Integración propia de HA (`custom_components/cajonera`) y tarjeta del panel (`www/`). Ver el 09 |
 | `tools/gen_esquematico.py` | Genera el esquemático de referencia en HTML. Solo librería estándar de Python |
 
 ## Resumen técnico

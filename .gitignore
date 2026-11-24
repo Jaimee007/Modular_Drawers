@@ -15,3 +15,6 @@ hardware/*/*/fab/
 *.kicad_*.lck
 *.lck
 .history/
+
+# Superpowers plan workspaces
+.superpowers/
