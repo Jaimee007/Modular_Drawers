@@ -49,7 +49,7 @@ Cada documento responde a una sola pregunta. Si dos documentos parecen decir cos
 | `firmware/base_test/` | Firmware del ESP32-C3. Un entorno por programa (`base_<función>`) |
 | `firmware/common/bus.h` | Protocolo y CRC, **compartido** por los dos proyectos |
 | `Hardware/` | Proyectos de KiCad: `modulo_cajon`, `devboard_ch32v003` y las hojas de simulación |
-| `homeassistant/` | Integración propia de HA (`custom_components/cajonera`) y tarjeta del panel (`www/`). Ver el 09 |
+| `homeassistant/` | Solo un README que apunta a [`ha-cajonera`](https://github.com/Jaimee007/ha-cajonera), donde vive la integración propia de HA y la tarjeta del panel. Ver el 09 |
 | `tools/gen_esquematico.py` | Genera el esquemático de referencia en HTML. Solo librería estándar de Python |
 
 ## Resumen técnico

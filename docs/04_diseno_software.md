@@ -53,11 +53,7 @@ Modular_Drawers/
 │   ├── components/cajonera/     ← componente externo (fase 7)
 │   └── cajonera.yaml
 └── homeassistant/
-    ├── custom_components/cajonera/  ← integración propia: InvenTree, búsqueda, retirada (09)
-    │   └── logic/                   ← Python puro, probado con pytest (service.py = los servicios)
-    ├── www/cajonera-card.js         ← tarjeta del panel
-    ├── www/cajonera-layout.js       ← cálculo de la cuadrícula, probado con node --test
-    └── tests/
+    └── README.md                    ← la integración vive en github.com/Jaimee007/ha-cajonera (09)
 ```
 
 > **`bus.h` tiene que ser un único archivo compartido** por los dos proyectos. El formato de trama y el CRC duplicados en dos sitios es una fuente garantizada de fallos difíciles de diagnosticar.
