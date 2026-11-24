@@ -54,8 +54,9 @@ Modular_Drawers/
 │   └── cajonera.yaml
 └── homeassistant/
     ├── custom_components/cajonera/  ← integración propia: InvenTree, búsqueda, retirada (09)
-    │   └── logic/                   ← Python puro, probado con pytest
+    │   └── logic/                   ← Python puro, probado con pytest (service.py = los servicios)
     ├── www/cajonera-card.js         ← tarjeta del panel
+    ├── www/cajonera-layout.js       ← cálculo de la cuadrícula, probado con node --test
     └── tests/
 ```
 

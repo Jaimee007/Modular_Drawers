@@ -39,18 +39,18 @@ El panel de Home Assistant muestra la cajonera **como es físicamente**, con cad
 | Que la luz al abrir dependa de InvenTree | **R1** sigue intacto: abrir un cajón lo ilumina en blanco aunque todo lo demás esté caído |
 | Más de una cajonera | Hay un solo controlador y una sola ubicación padre «Cajonera». Con una segunda cajonera, los nombres A1, B3… dejarían de ser únicos; sería un rediseño de §3 y §5 |
 
-### 1.4 Punto de partida
+### 1.3 Punto de partida
 
 | Pieza | Estado a noviembre de 2026 |
 |---|---|
 | InvenTree | Desplegado en Docker, **vacío**. No hay datos que migrar: la primera sincronización (§5) crea las ubicaciones y el usuario da de alta las piezas en ellas |
 | Alexa | Skill propia con una Lambda **en Python** que **ya consulta InvenTree**. Esa consulta es la base del respaldo (§4.4); el resto de la Lambda pasa a llamar a HA. Se mantiene Python |
 | Home Assistant | Ya enlazado con Alexa. Aún no hay controlador de la cajonera publicando entidades (fase 7 de `plan_firmware.md`) |
-| Red | InvenTree y HA accesibles desde fuera, cada uno por un **túnel de Cloudflare**, **sin Cloudflare Access** todavía. Se añade a InvenTree como parte de este trabajo (§2.4) |
+| Red | InvenTree y HA accesibles desde fuera, cada uno por un **túnel de Cloudflare**, **sin Cloudflare Access** todavía. Se añade a InvenTree como parte de este trabajo (§2.3) |
 
 > **Orden de construcción.** La parte de InvenTree, la Lambda y los scripts de HA puede construirse y probarse **antes** de que exista el firmware del controlador, contra entidades de prueba en HA (luces y sensores *template*) que imitan los cajones. Los efectos nuevos del LED (§7.2) y el nombre de la matriz (§3) son trabajo del firmware y entran en las fases 6–8.
 
-### 1.3 Qué sería un fracaso aunque "funcionara"
+### 1.4 Qué sería un fracaso aunque "funcionara"
 
 - Que Alexa y el panel den respuestas distintas a la misma pregunta.
 - Que reordenar cajones haga que las existencias "se queden" en el sitio antiguo.
@@ -113,7 +113,7 @@ flowchart LR
 | HA → InvenTree | HTTP(S) por la **red local**, no por el túnel | Token de un usuario de InvenTree con permiso de escritura en existencias y ubicaciones | Menos latencia y no depende de internet |
 | HA ↔ ESP32 | API nativa de ESPHome | Clave de cifrado de ESPHome | Ya prevista en `04_diseno_software.md` §5 |
 
-### 2.4 Seguridad de los túneles
+### 2.3 Seguridad de los túneles
 
 | Túnel | Protección | Por qué |
 |---|---|---|
@@ -124,7 +124,7 @@ La Lambda manda el service token en dos cabeceras (`CF-Access-Client-Id` y `CF-A
 
 > **Si más adelante se quiere Access también en HA:** la salida limpia es dejar de exponer HA por túnel propio y usar **Nabu Casa** para la app y Alexa. Queda fuera de este documento.
 
-### 2.3 Los tres papeles
+### 2.4 Los tres papeles
 
 | Pieza | Papel | Lo que **no** hace |
 |---|---|---|
@@ -272,12 +272,18 @@ sequenceDiagram
 | La pieza está en varios cajones y no hay contexto | **No descuenta.** Responde "Hay en el B3 y en el C1, ¿de cuál?" y el usuario repite con el cajón ("…del B3") |
 | El texto coincide con varias piezas distintas | **No descuenta.** Pide que concrete |
 | La cantidad es mayor que lo que hay | **No descuenta.** "Solo quedan 2 en el B3." |
+| La frase nombra un cajón donde no está la pieza ("…del C2") | **No descuenta.** "No hay Tornillo M3x8 en el C2; hay en el B3." Un cajón mal oído nunca se sustituye por otro |
+| El nombre dicho coincide exactamente con una pieza | Se usa esa pieza, aunque otras lo contengan ("M3x8" frente a "M3x80"). Las piezas que no están en ningún cajón no cuentan como ambigüedad |
+
+**La ambigüedad se decide por cajón, no por existencia.** InvenTree guarda a menudo varias existencias de la misma pieza en la misma ubicación (lotes, entradas sin fusionar). Para el usuario son un solo cajón: la cantidad disponible es la suma, y la retirada se reparte entre ellas.
+
+**Cada búsqueda sustituye el contexto.** Si la búsqueda no señala una sola pieza, el contexto se borra: un "he cogido 3" posterior pregunta qué, y nunca usa una pieza de una búsqueda anterior.
 
 **Qué cantidad se dice y cuál se compara con el mínimo.** El mínimo se compara siempre con la **existencia total** de la pieza, esté donde esté (es la regla de InvenTree, §6). La respuesta dice lo que queda **en ese cajón** y, si hay más en otros sitios, añade el total: "Quedan 17 en el B3, 30 en total." En el ejemplo del diagrama, toda la pieza está en el B3, así que cajón y total coinciden.
 
 **Desde el panel** no hay ambigüedad posible. Cada fila de resultados y cada línea del contenido de un cajón es **una existencia concreta** (pieza + cajón), y su botón «Retirar» pasa a `inventario_retirar` el identificador de esa existencia, no un texto. Las reglas de la tabla solo se aplican a la voz. La respuesta sale como aviso en pantalla ("Hecho. Quedan 17.") y el cajón hace la misma confirmación S2.
 
-> **Regla de oro:** ante cualquier ambigüedad, **no se escribe nada** en InvenTree. Una retirada en la pieza equivocada es peor que tener que repetir la frase (§1.3).
+> **Regla de oro:** ante cualquier ambigüedad, **no se escribe nada** en InvenTree. Una retirada en la pieza equivocada es peor que tener que repetir la frase (§1.4).
 
 ### 4.4 Respaldo: Home Assistant no responde
 
@@ -294,7 +300,7 @@ flowchart TD
     K -- "he cogido" --> W["«No sé si se ha registrado.<br/>Pregúntame dónde están antes de repetirlo.»"]
 ```
 
-> **Por qué "no sé si se ha registrado" y no "no he podido".** Si la Lambda se cansa de esperar, HA puede haber descontado ya en InvenTree aunque la respuesta no llegue a tiempo. Decir "vuelve a decírmelo" provocaría una retirada doble (§1.3). La búsqueda siguiente dice cuántos quedan, y con eso el usuario sabe si hace falta repetir. Se descarta que HA deduzca repeticiones por su cuenta, porque también se tragaría una retirada real repetida.
+> **Por qué "no sé si se ha registrado" y no "no he podido".** Si la Lambda se cansa de esperar, HA puede haber descontado ya en InvenTree aunque la respuesta no llegue a tiempo. Decir "vuelve a decírmelo" provocaría una retirada doble (§1.4). La búsqueda siguiente dice cuántos quedan, y con eso el usuario sabe si hace falta repetir. Se descarta que HA deduzca repeticiones por su cuenta, porque también se tragaría una retirada real repetida.
 
 - En el respaldo **nunca se escribe**: la Lambda tiene un usuario de InvenTree de solo lectura. Así no hay dos caminos que descuenten existencias con reglas distintas.
 - La respuesta del respaldo puede decir "B3" porque **el nombre del cajón está en InvenTree** (§3). Por eso merece la pena que la ubicación se llame igual que el cajón.
@@ -558,7 +564,7 @@ stateDiagram-v2
 - El mecanismo con el que la Lambda llama al script de HA y recibe la frase (llamada a servicio con respuesta por la API REST de HA). Comprobar que la versión de HA instalada lo admite.
 - Cómo se ordenan los resultados cuando hay muchos (por relevancia de InvenTree está bien).
 - El diseño visual de la tarjeta del panel, respetando §8 (buscador, cuadrícula, contenido de cada cajón y «Retirar»).
-- Las políticas exactas de Cloudflare Access (qué correos pueden entrar, cuánto dura la sesión), según §2.4.
+- Las políticas exactas de Cloudflare Access (qué correos pueden entrar, cuánto dura la sesión), según §2.3.
 - Los colores exactos (valores RGB) de cada modo, ajustados con el cajón impreso.
 
 **Decisiones de la primera implementación** (`docs/superpowers/plans/2026-11-24-inventario-ha-inventree.md`): los "scripts `inventario_*`" son los servicios `cajonera.inventario_buscar` y `cajonera.inventario_retirar` de una integración propia de HA (`homeassistant/custom_components/cajonera`), y el panel es la tarjeta `cajonera-card` (`homeassistant/www/`). Mientras no exista el firmware del controlador, un simulador de cajones dentro de la integración hace su papel.

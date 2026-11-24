@@ -575,7 +575,7 @@ test("fmtQty", ...)                              // 40→"40", 2.5→"2,5"
 1. **Alexa:**
    - cambiar la Lambda (Python) para que llame a los servicios con respuesta de HA;
    - añadir el respaldo de solo lectura hacia InvenTree (spec §4.4);
-   - poner Cloudflare Access en el túnel de InvenTree, con *service token* (spec §2.4).
+   - poner Cloudflare Access en el túnel de InvenTree, con *service token* (spec §2.3).
 2. **Controlador real:**
    - sustituir `DrawerSimulator` por un *backend* que lea y mande las entidades de ESPHome (fase 7 de `plan_firmware.md`);
    - añadir los efectos nuevos de `SET_LED` en el firmware.
