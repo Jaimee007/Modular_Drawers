@@ -20,3 +20,5 @@ hardware/*/*/fab/
 .superpowers/
 __pycache__/
 .pytest_cache/
+# Local InvenTree credentials for manual tests (never commit)
+.env.local
