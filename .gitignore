@@ -22,3 +22,5 @@ __pycache__/
 .pytest_cache/
 # Local InvenTree credentials for manual tests (never commit)
 .env.local
+# Zip built for copying the integration into Home Assistant
+homeassistant/dist/
