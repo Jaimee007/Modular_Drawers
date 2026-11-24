@@ -551,9 +551,9 @@ test("rowLabel spreadsheet style", ...)          // 0→"A", 25→"Z", 26→"AA"
 test("fmtQty", ...)                              // 40→"40", 2.5→"2,5"
 ```
 
-- [ ] **Paso 2:** ejecutar `node --test homeassistant/www/tests/`. Esperado: FAIL.
+- [ ] **Paso 2:** ejecutar `node --test homeassistant/www/tests/cajonera-layout.test.mjs`. Esperado: FAIL.
 - [ ] **Paso 3:** implementar `cajonera-layout.js`.
-- [ ] **Paso 4:** ejecutar `node --test homeassistant/www/tests/`. Esperado: PASS.
+- [ ] **Paso 4:** ejecutar `node --test homeassistant/www/tests/cajonera-layout.test.mjs`. Esperado: PASS.
 - [ ] **Paso 5:** implementar `cajonera-card.js`, que importa `./cajonera-layout.js`. Se vuelve a pintar cuando cambia el `last_updated` de alguno de los dos sensores, no en cada cambio de `hass`.
 - [ ] **Paso 6: prueba manual.**
   1. Copiar `www/*.js` a `<config de HA>/www/`.
