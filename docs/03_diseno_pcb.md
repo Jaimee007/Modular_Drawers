@@ -144,11 +144,13 @@ U1 pin 2 (PD5) ── R1 (1 kΩ) ── DATA ──┬── pin 3 de J1
 ### 5.3 SENSE — cuatro redes independientes
 
 ```
-U1 pin 5  (PA1) ── R2 ── SENSE_L ── pin 4 de J1  (izquierda) + TP2
-U1 pin 6  (PA2) ── R3 ── SENSE_R ── pin 4 de J2  (derecha)   + TP3
-U1 pin 19 (PD2) ── R4 ── SENSE_U ── pin 4 de J3  (arriba)    + TP4
-U1 pin 20 (PD3) ── R5 ── SENSE_D ── pin 4 de J4  (abajo)     + TP5
+U1 pin 5  (PA1) ── R2 ── SENSE_L ── pin 4 de J1  (derecha, vista de frente)   + TP2
+U1 pin 6  (PA2) ── R3 ── SENSE_R ── pin 4 de J2  (izquierda, vista de frente) + TP3
+U1 pin 19 (PD2) ── R4 ── SENSE_U ── pin 4 de J3  (arriba)                     + TP4
+U1 pin 20 (PD3) ── R5 ── SENSE_D ── pin 4 de J4  (abajo)                      + TP5
 ```
+
+Las redes `SENSE_L` y `SENSE_R` se nombran mirando la cara de componentes. La placa se monta mirando hacia atrás, así que de frente quedan al revés. Lo corrige el firmware (`02_diseno_hardware.md` §9.1): **no intercambies las redes en el esquema**.
 
 ### 5.4 Final de carrera
 
@@ -309,6 +311,8 @@ Esta placa se monta 10 veces en el primer pedido (hasta 31 en el máximo) y se c
 Tamaño mínimo legible que imprime JLCPCB: **0,8 mm de alto, 0,15 mm de grosor**.
 
 > ⚠️ **Rotula las caras, no los números de conector.** Con una placa pequeña y flotante, los cuatro conectores están juntos y ya no caen junto a su borde: **es el cable el que decide a qué cara va cada uno**. Si el latiguillo de la izquierda se enchufa en J3, el mapa de Home Assistant sale mal, y lo único que puede detectarlo es que el controlador vea una conexión no recíproca. `L R U D` grandes y legibles: al montar se lee la cara, nunca el número.
+
+> ⚠️ **La V2 no lleva esas letras**, solo `J1`–`J4`. Vistos de frente, **J1 es la derecha y J2 la izquierda** (`02_diseno_hardware.md` §9.1). Si se añaden en otra revisión, rotula J1 como `R` y J2 como `L`, sin cambiar las redes.
 
 > ⚠️ **El aviso de J5 importa.** Si el módulo recibe 5 V por el bus y además se conecta el 3V3 del WCH-LinkE, el LDO pelea con el programador. Aquí es más fácil de olvidar que en una placa de desarrollo, porque el módulo se alimenta solo al enchufarlo al bus.
 

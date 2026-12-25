@@ -171,6 +171,7 @@ Monta en la protoboard los componentes según `02_diseno_hardware.md` (§5 LED, 
 ### 2.4 Pines SENSE (lectura básica)
 
 - **Pines:** PA1, PA2, PD2 y PD3 como entradas con pull-up, cada una con su resistencia de 1 kΩ.
+- **Caras, vistas de frente:** PA2 es la izquierda y PA1 la derecha (`02_diseno_hardware.md` §9.1).
 - **Prueba:** imprime el estado de los 4 pines cada 200 ms y lleva cada pin a GND con un cable.
 
 **✅ Prueba de aceptación:** cada pin cambia a 0 solo cuando lo llevas a GND, sin afectar a los otros. Commit "Periféricos del cajón".
@@ -250,14 +251,14 @@ En PulseView, añade el decodificador UART (115200, 8N1) al canal 0 para ver las
 
 Se puede validar la parte física de SENSE **antes** de tener el bus DATA y el ESP32, con dos placas TENSTAR (A y B) y el programa `phase2_peripherals` ampliado (`07_pruebas_banco.md`). No cubre `SENSE_DRIVE`, `SENSE_QUERY` ni el mapa: eso va por DATA y se prueba en 5.1–5.3.
 
-Pines (como en 2.4): PA1 (izquierda), PA2 (derecha), PD2 (arriba) y PD3 (abajo), entradas con pull-up, cada una con 1 kΩ en serie. GND común entre las dos placas.
+Pines (como en 2.4): PA2 (izquierda), PA1 (derecha), PD2 (arriba) y PD3 (abajo), entradas con pull-up, cada una con 1 kΩ en serie. GND común entre las dos placas.
 
 | # | Prueba | Montaje | Resultado esperado |
 |---|---|---|---|
 | 1 | Lectura de un pin | Una placa. Imprime el estado de PA1 cada 200 ms y llévalo a GND con un cable | Lee 0 al llevarlo a GND y 1 al soltarlo |
-| 2 | Dos placas conectadas | PA2 de A a PA1 de B, con 1 kΩ en cada lado. A tira PA2 a 0 (open-drain) o lo suelta; B lee PA1. Repite en sentido contrario | A tira: B lee 0. A suelta: B lee 1. En ningún caso se fuerza un 1 (dos placas tirando a la vez no hacen cortocircuito) |
-| 3 | «Hola» al encender | B arranca y pone sus 4 SENSE a 0 durante 50 ms. A tiene una interrupción en PA2 | A registra el evento al alimentar B con A ya encendida |
-| 4 | Independencia de caras | Solo PA2(A)–PA1(B) conectados. B actúa sobre ese SENSE | PD2 y PD3 de A no cambian (requisito **F6**: los SENSE no se unen entre caras) |
+| 2 | Dos placas conectadas | PA1 de A a PA2 de B, con 1 kΩ en cada lado. A tira PA1 a 0 (open-drain) o lo suelta; B lee PA2. Repite en sentido contrario | A tira: B lee 0. A suelta: B lee 1. En ningún caso se fuerza un 1 (dos placas tirando a la vez no hacen cortocircuito) |
+| 3 | «Hola» al encender | B arranca y pone sus 4 SENSE a 0 durante 50 ms. A tiene una interrupción en PA1 | A registra el evento al alimentar B con A ya encendida |
+| 4 | Independencia de caras | Solo PA1(A)–PA2(B) conectados. B actúa sobre ese SENSE | PD2 y PD3 de A no cambian (requisito **F6**: los SENSE no se unen entre caras) |
 
 **✅ Prueba de aceptación:** las cuatro pruebas dan el resultado esperado.
 
@@ -267,12 +268,12 @@ Une los SENSE como en `06_montaje_protoboard.md` §2.3. Cada unión lleva una re
 
 | Desde | Hasta |
 |---|---|
-| ESP32 GPIO1 (SENSE derecho de la base) | Cajón 1 PA1 (SENSE izquierdo) |
-| Cajón 1 PA2 (SENSE derecho) | Cajón 2 PA1 (SENSE izquierdo) |
+| ESP32 GPIO1 (SENSE derecho de la base) | Cajón 1 PA2 (izquierda) |
+| Cajón 1 PA1 (derecha) | Cajón 2 PA2 (izquierda) |
 
 ### 5.2 Firmware
 
-- **Cajón:** comandos `SENSE_DRIVE n`, `SENSE_RELEASE` y `SENSE_QUERY`. Al ver un SENSE a 0 que él no está tirando, responde con su dirección y el número de ese SENSE. Si no ve ninguno, no responde.
+- **Cajón:** comandos `SENSE_DRIVE n`, `SENSE_RELEASE` y `SENSE_QUERY`. Al ver un SENSE a 0 que él no está tirando, responde con su dirección y el número de esa cara, tomado de `faces.h`. Si no ve ninguno, no responde.
 - **ESP32:**
   - El algoritmo del plan (§2.9): parte de la base en (0,0), recorre los vecinos y calcula la posición de cada uno con la tabla de conectores.
   - El comando `map` imprime la cuadrícula:
