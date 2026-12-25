@@ -65,10 +65,24 @@ Todo en PETG, con boquilla de 0,4 mm (supuesta). Los STL ya están orientados so
 
 ### Antes de imprimir un armazón entero
 
-1. En el laminador, corta `armazon.stl` a 35 mm desde el frente e imprime dos trozos delanteros. Ahí están el clip y la primera zona ajustada.
-2. Deslízalos uno en otro hasta el clic. Deben entrar a mano y quedar sin juego.
-3. Si bailan, sube el parámetro «Apriete de la unión» 0,05 mm; si se atascan, bájalo 0,05 mm. Repite.
+Los tramos de prueba ya están cortados a 35 mm en [`prueba_union/`](../Mecanica/cajon_1x1/prueba_union/). Cada archivo 3MF trae dos piezas iguales, con el frente sobre la cama y el valor de «Apriete de la unión» grabado en el costado. Contienen el clip y la primera zona ajustada.
+
+1. Abre `dos_tramos_apriete_-0.10.3mf`, el valor actual del modelo. Usa el perfil de la impresora con boquilla de 0,4 mm, capa de 0,2 mm, PETG, 4 perímetros, 25 % de relleno y **sin soportes**. Son unos 38 g.
+2. Deja un tramo quieto con el frente hacia ti. Mete el otro desde delante, con su ranura izquierda sobre la lengüeta derecha del primero, hasta el clic. Deben entrar a mano y quedar sin juego. Prueba también la unión de arriba.
+3. Si bailan, imprime el archivo siguiente hacia arriba (-0,05; 0,00; +0,05). Si se atascan, el siguiente hacia abajo (-0,15; -0,20).
 4. Encaja y suelta el clip varias veces.
+5. Pon el valor elegido en el modelo y reexporta `armazon` antes de imprimirlo entero.
+
+| Apriete | Holgura por flanco en el modelo |
+|---|---|
+| -0,20 | 0,20 mm |
+| -0,15 | 0,15 mm |
+| **-0,10** (actual) | 0,10 mm |
+| -0,05 | 0,05 mm |
+| 0,00 | 0 |
+| +0,05 | Interferencia de 0,05 mm |
+
+El plástico engorda algo al imprimir, así que la holgura real será menor. Usa el mismo filamento y perfil que en los armazones. El armazón entero tiene dos zonas ajustadas por lengüeta y el tramo solo una: costará más de deslizar. El tramo tampoco prueba el bloqueo del clip por el cajón.
 
 ### Material adicional por módulo
 
@@ -95,7 +109,7 @@ Sin comprobar: la fuerza que aguanta el clip al tirar del módulo, el bloqueo de
 |---|---|---|
 | 1 | **J1 y J2 quedan en espejo.** La placa mira hacia atrás: vista de frente, J1 (izquierda) está a la derecha. Sin corregirlo, el mapa de posiciones sale invertido | Decidir si se intercambian izquierda y derecha en el firmware. Girar la placa invertiría arriba y abajo |
 | 2 | Zona trasera de 25 mm | Medir el conector con el cable enchufado y doblado: hay unos 11 mm libres detrás de los conectores de la placa |
-| 3 | Holguras de la unión | Pieza de prueba y modelo de impresora |
+| 3 | Holguras de la unión | Imprimir y probar los tramos de `prueba_union/` (§4) |
 | 4 | Módulo base | La placa `base_perforada` actual (50 × 36 mm) no cabe en los 46 mm interiores. Faltan también las medidas de la plaquita USB-C |
 
 ## 7. Diferencias con el documento 02
