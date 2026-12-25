@@ -1,0 +1,53 @@
+partdown 3
+part "Frente translúcido" {
+  material "PETG"
+  color "#e4eeec"
+  made by print(walls: 2, infill: 100)
+  or made by print, material "PLA"
+
+  use cajon = part("cajon.part")
+  let z0 = 2 mm
+  let alto = cajon.alto
+
+  // Frente que tapa las uniones del armazón y deja pasar la luz del LED
+  sketch frente_plano on xz { frente = rect(49.4 mm, alto, center: [25 mm, z0 + alto / 2], corner: 1 mm) }
+  frente = extrude(frente_plano, 3 mm)
+
+  // Lengüetas en cola de milano que bajan por los postes del cajón
+  let poste_i = 8.75 mm
+  let poste_d = 43.65 mm
+  let lengua = formula(c, is: polygon([[c - 1.2 mm, -1 mm], [c - 1.2 mm, 0], [c - 2 mm, 2.2 mm], [c + 2 mm, 2.2 mm], [c + 1.2 mm, 0], [c + 1.2 mm, -1 mm]]))
+  sketch lenguas_plano on xy(z0 + 6 mm) {
+    izquierda = lengua(poste_i)
+    derecha = lengua(poste_d)
+  }
+  lenguas = extrude(lenguas_plano, alto - 6 mm)
+  // Punta inclinada, que se apoya en el fondo de la ranura
+  sketch punta_plano on yz { punta = polygon([[0, z0 + 5 mm], [4 mm, z0 + 5 mm], [4 mm, z0 + 10.05 mm], [0, z0 + 6.05 mm]]) }
+  punta = cut(punta_plano)
+  // Resaltes que hacen clic al llegar abajo
+  let resalte_p = [[2.1 mm, z0 + alto - 5.6 mm], [2.1 mm, z0 + alto - 4.4 mm], [2.7 mm, z0 + alto - 5 mm]]
+  sketch resalte_i_plano on yz(poste_i - 1.3 mm) { resalte_i = polygon(resalte_p) }
+  sketch resalte_d_plano on yz(poste_d - 1.3 mm) { resalte_d = polygon(resalte_p) }
+  resalte_izquierdo = extrude(resalte_i_plano, 2.6 mm)
+  resalte_derecho = extrude(resalte_d_plano, 2.6 mm)
+
+  // Tirador en cazoleta, crece desde la mesa sin soportes
+  sketch tirador_plano on xy(z0) { tirador = rect(28 mm, 12 mm, center: [25 mm, -8 mm], corner: [4 mm, 4 mm, 0, 0]) }
+  tirador = extrude(tirador_plano, 9 mm)
+  sketch cazoleta_plano on tirador.top { hueco = rect(24 mm, 9 mm, center: [25 mm, -7.5 mm], corner: [2.5 mm, 2.5 mm, 0, 0]) }
+  cazoleta = cut(cazoleta_plano, depth: 7 mm)
+  tirador_borde = fillet(edges(tirador.top, tirador.sides), 0.8 mm)
+
+  // Portaetiquetas para una tarjeta de 32 x 13
+  sketch marco_plano on xz(2.5 mm) { marco = rect(36 mm, 15 mm, center: [25 mm, 25.5 mm], corner: [0, 0, 1 mm, 1 mm]) }
+  marco = extrude(marco_plano, 2.3 mm)
+  marco_bisel = chamfer(edges(marco.bottom, marco.end), 1.7 mm)
+  sketch ranura_plano on xz(3.8 mm) { tarjeta = rect(33 mm, 16 mm, center: [25 mm, 28.5 mm]) }
+  ranura = cut(ranura_plano, depth: 0.8 mm)
+  sketch ventana_plano on xz(6 mm) { ventana = rect(29 mm, 16 mm, center: [25 mm, 30.5 mm], corner: [1 mm, 1 mm, 0, 0]) }
+  ventana = cut(ventana_plano, depth: 2.3 mm)
+
+  frame print_bed = place(frente.bottom, at: [0, 0])
+  frame guia_eje = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

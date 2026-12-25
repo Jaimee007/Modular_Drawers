@@ -19,17 +19,13 @@
   {
    "name": "Filamento {material} natural o translúcido",
    "parts": [
+    "frente.part",
     "luz.part"
    ],
    "note": "Unos {parts.mass as mass}. Deja pasar la luz del LED.",
    "inputs": [
     "material = PETG or PLA"
    ]
-  },
-  {
-   "name": "LED RGB de 5 mm, difuso, ánodo común",
-   "count": 2,
-   "note": "Uno por módulo."
   },
   {
    "name": "Cable de 4 hilos con conector hembra 1×4 de 2,54 mm, 250 mm",
@@ -118,6 +114,23 @@
     {
      "title": "Imprime los cajones sobre su base",
      "note": "Con el suelo del cajón en la cama.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "frente.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Imprime los frentes de pie",
+     "note": "De canto, con el borde inferior sobre la cama, en filamento translúcido.\nEstá pensado para salir sin soportes.",
      "do": {
       "tool": "printer_3d"
      }
@@ -229,7 +242,18 @@
   },
   {
    "title": "Suelda y coloca el LED",
-   "note": "La pata larga es el común: va al hilo de +5 V.\nComprueba los otros tres colores con una pila de 3 V y una resistencia de 330 Ω.\nAísla las patas y mete el LED por detrás de la tira de luz, mirando al frente."
+   "note": "La pata larga es el común: va al hilo de +5 V.\nComprueba los otros tres colores con una pila de 3 V y una resistencia de 330 Ω.\nAísla las patas y mete el LED por detrás de la tira de luz, hasta que su reborde apoye.\nQueda inclinado, mirando al frente y hacia abajo.",
+   "moves": [
+    {
+     "on": "izq.luz",
+     "up": "+z"
+    },
+    {
+     "add": "izq.led",
+     "on": "izq.luz",
+     "from": "+y"
+    }
+   ]
   },
   {
    "title": "Encaja la tira de luz",
@@ -445,6 +469,11 @@
      "from": "-x"
     },
     {
+     "add": "der.led",
+     "on": "der.luz",
+     "from": "+y"
+    },
+    {
      "add": "der.luz",
      "on": "der.armazon",
      "from": "-y"
@@ -531,6 +560,28 @@
        "9.5 mm"
       ]
      ]
+    }
+   ]
+  },
+  {
+   "title": "Pon los frentes a los cajones",
+   "note": "Mete las dos lengüetas del frente translúcido en las ranuras del cajón y bájalo hasta que haga clic.\nPara quitarlo, saca el cajón y empuja el frente hacia arriba.",
+   "moves": [
+    {
+     "on": "izq.cajon",
+     "up": "+z"
+    },
+    {
+     "add": "izq.frente",
+     "on": "izq.cajon",
+     "from": "+z",
+     "by": "snap"
+    },
+    {
+     "add": "der.frente",
+     "on": "der.cajon",
+     "from": "+z",
+     "by": "snap"
     }
    ]
   },

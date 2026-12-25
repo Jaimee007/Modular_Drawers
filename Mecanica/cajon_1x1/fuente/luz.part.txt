@@ -29,9 +29,20 @@ part "Tira de luz" {
   }
   paredes = extrude(paredes_plano, 7.2 mm)
 
-  // El LED entra desde atrás y mira hacia el frente
-  sketch led_plano on xz(-10 mm) { led = circle(d: led_d, center: [25 mm, 44.3 mm]) }
-  led = cut(led_plano, depth: 10 mm)
+  // Ventana en la cara inferior: deja bajar la luz al frente y al interior del cajón
+  sketch ventana_plano on xy(z0 + 1.5 mm) { ventana = rect(27.5 mm, 9.5 mm, center: [26.25 mm, 5.25 mm]) }
+  ventana = cut(ventana_plano, depth: 3 mm)
+
+  // Taco que sujeta el LED, inclinado para que también apunte al frente del cajón
+  // why: 18 degrees is the most that fits between the drawer and the frame's ceiling
+  let led_y = 14 mm
+  let led_z = z0 + 4.43 mm
+  let led_en = formula(a, is: [25 mm, led_y - a * cos(18 deg), led_z - a * sin(18 deg)])
+  sketch taco_plano on xy(z0) { taco = rect(9.4 mm, 4.5 mm, center: [25 mm, 12.75 mm]) }
+  taco = extrude(taco_plano, 7.2 mm)
+  led = cut(along: [led_en(-4 mm), led_en(11 mm)], d: led_d)
+  // Asiento del reborde del LED, que entra desde atrás
+  led_reborde = cut(along: [led_en(-5 mm), led_en(1 mm)], d: 6.2 mm)
 
   // Resaltes que encajan en los costados del armazón
   sketch resalte_plano on xy(43 mm) {
@@ -42,5 +53,6 @@ part "Tira de luz" {
   resalte_i = extrude(resalte_i_plano, 1.4 mm)
 
   frame print_bed = place(base.bottom, at: [0, 0])
+  frame led_asiento = place(origin: led_en(1 mm), z: [0, -cos(18 deg), -sin(18 deg)], x: [1, 0, 0])
   frame origen = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

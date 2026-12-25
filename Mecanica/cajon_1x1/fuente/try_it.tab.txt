@@ -1,7 +1,7 @@
 {
  "title": "Try it",
  "show": "world",
- "format": "4.156",
+ "format": "4.159",
  "physics": 8,
  "result": "simulated",
  "about": "Busca una pieza y encaja otro módulo hasta que hace clic",
@@ -68,7 +68,7 @@
     0
    ]
   },
-  "izq.cajon": {
+  "izq.frente": {
    "kind": "pinch",
    "at": [
     "25 mm",
@@ -86,7 +86,7 @@
     1
    ]
   },
-  "der.cajon": {
+  "der.frente": {
    "kind": "pinch",
    "at": [
     "25 mm",
@@ -201,6 +201,16 @@
      ]
     },
     {
+     "t": 0,
+     "for": "0.05 s",
+     "change": "der.frente",
+     "shift": [
+      0,
+      "-40 mm",
+      0
+     ]
+    },
+    {
      "t": "0.8 s",
      "for": "2.4 s",
      "drive": "desliza",
@@ -222,11 +232,21 @@
      "button": "Meter el cajón"
     },
     {
+     "t": "4.2 s",
+     "for": "0.5 s",
+     "change": "der.frente",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
      "t": "4.7 s",
      "for": "1.4 s",
      "drive": "der.cajon_abre",
      "to": 0,
-     "grip": "der.cajon",
+     "grip": "der.frente",
      "steady": true
     },
     {
@@ -234,7 +254,7 @@
      "for": "1.4 s",
      "drive": "der.cajon_abre",
      "to": "60 mm",
-     "grip": "der.cajon",
+     "grip": "der.frente",
      "steady": true,
      "button": "Abrir el cajón"
     }
@@ -265,7 +285,7 @@
      "for": "1.4 s",
      "drive": "izq.cajon_abre",
      "to": "70 mm",
-     "grip": "izq.cajon",
+     "grip": "izq.frente",
      "button": "Abrir",
      "steady": true
     },

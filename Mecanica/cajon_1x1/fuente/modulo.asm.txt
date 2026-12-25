@@ -3,7 +3,9 @@ assembly "Módulo 1×1" {
   param abierto = 0 mm in 0..84 mm "Cajón abierto"
   use armazon = part("armazon.part")
   use cajon = part("cajon.part")
+  use frente = part("frente.part")
   use luz = part("luz.part")
+  use led = part("led.part")
   use soporte = part("soporte.part")
   use placa = part("placa.part")
   use interruptor = part("interruptor.part")
@@ -15,6 +17,8 @@ assembly "Módulo 1×1" {
   use insertos = part("inserto.part", copies: 2)
   joint cajon_abre = prismatic(armazon.carril, cajon.guia_eje, same_way: true, limit: 0..84 mm, at: abierto)
   joint une_luz = fixed(armazon.origen, luz.origen, same_way: true)
+  joint une_frente = fixed(cajon.guia_eje, frente.guia_eje, same_way: true)
+  joint une_led = fixed(luz.led_asiento, led.asiento, same_way: true)
   joint une_soporte = fixed(armazon.origen, soporte.origen, same_way: true)
   joint une_placa = fixed(armazon.placa, placa.asiento, same_way: true)
   joint une_interruptor = fixed(soporte.interruptor, interruptor.base, same_way: true)

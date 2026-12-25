@@ -1,5 +1,5 @@
 partdown 3
-part "Cajón 1×1" {
+part "Cuerpo del cajón" {
   material "PETG"
   color "#c8623f"
   made by print(walls: 3, infill: 15)
@@ -16,22 +16,48 @@ part "Cajón 1×1" {
   let x1 = 47.65 mm
 
   // Caja que entra en el armazón
-  sketch planta on xy(z0) { base = rect(x1 - x0, largo + 1 mm, center: [(x0 + x1) / 2, (largo - 1 mm) / 2], corner: [0, 0, 2 mm, 2 mm]) }
+  sketch planta on xy(z0) { base = rect(x1 - x0, largo, center: [(x0 + x1) / 2, largo / 2], corner: [0, 0, 2 mm, 2 mm]) }
   caja = extrude(planta, alto)
 
-  // Frente que tapa las uniones del armazón
-  sketch frente_plano on xz { frente = rect(49.4 mm, alto, center: [25 mm, z0 + alto / 2], corner: 1 mm) }
-  frente = extrude(frente_plano, 3 mm)
-
-  // Interior
-  sketch interior_plano on xy(z0 + alto) { interior = rect(x1 - x0 - 2 * pared, largo - pared, center: [(x0 + x1) / 2, (largo - pared) / 2], corner: 3 mm) }
+  // Interior, abierto por delante: lo cierra el frente translúcido
+  sketch interior_plano on xy(z0 + alto) { interior = rect(x1 - x0 - 2 * pared, largo - pared + 1 mm, center: [(x0 + x1) / 2, (largo - pared - 1 mm) / 2], corner: [0, 0, 3 mm, 3 mm]) }
   interior = cut(interior_plano, depth: alto - suelo)
+
+  // Postes de las dos esquinas de delante, donde se engancha el frente
+  let poste_i = 8.75 mm
+  let poste_d = 43.65 mm
+  sketch postes_plano on xy(z0) {
+    izquierdo = rect(8 mm, 4 mm, center: [poste_i, 2 mm])
+    derecho = rect(8 mm, 4 mm, center: [poste_d, 2 mm])
+  }
+  postes = extrude(postes_plano, alto)
 
   // Lomo interior: deja sitio a la costilla que guía el cajón
   sketch lomo_plano on xz { lomo = polygon([[24.8 mm, z0], [45.2 mm, z0], [45.2 mm, 4.8 mm], [43.8 mm, 6.2 mm], [26.2 mm, 6.2 mm], [24.8 mm, 4.8 mm]]) }
   lomo = extrude(lomo_plano, largo - 0.2 mm, down: true)
   sketch guia_plano on xz { guia = polygon([[26.3 mm, 0], [43.7 mm, 0], [43.7 mm, 4.8 mm], [26.3 mm, 4.8 mm]]) }
   guia = cut(guia_plano, depth: largo + 1 mm)
+
+  // Ranuras en cola de milano: el frente baja por ellas y se quita hacia arriba
+  // why: 0.2 a side, because printed parts jam with 0.1
+  let ranura = formula(c, is: polygon([[c - 1.4 mm, -1 mm], [c - 1.4 mm, 0], [c - 2.27 mm, 2.4 mm], [c + 2.27 mm, 2.4 mm], [c + 1.4 mm, 0], [c + 1.4 mm, -1 mm]]))
+  sketch ranuras_plano on xy(z0 + alto) {
+    izquierda = ranura(poste_i)
+    derecha = ranura(poste_d)
+  }
+  ranuras = cut(ranuras_plano, depth: alto - 6 mm)
+  // Fondo inclinado de las ranuras, para que la lengüeta del frente salga sin soportes
+  let rampa_p = [[0, z0 + 6 mm], [3 mm, z0 + 6 mm], [3 mm, z0 + 9 mm]]
+  sketch rampa_i_plano on yz(poste_i - 3 mm) { rampa_i = polygon(rampa_p) }
+  sketch rampa_d_plano on yz(poste_d - 3 mm) { rampa_d = polygon(rampa_p) }
+  rampa_izquierda = extrude(rampa_i_plano, 6 mm)
+  rampa_derecha = extrude(rampa_d_plano, 6 mm)
+  // Muescas donde el frente hace clic
+  let muesca_p = [[2.3 mm, z0 + alto - 5.6 mm], [2.3 mm, z0 + alto - 4.4 mm], [2.9 mm, z0 + alto - 5 mm]]
+  sketch muesca_i_plano on yz(poste_i + 1.6 mm) { muesca_i = polygon(muesca_p) }
+  sketch muesca_d_plano on yz(poste_d + 1.6 mm) { muesca_d = polygon(muesca_p) }
+  muesca_izquierda = cut(muesca_i_plano, depth: 3.2 mm)
+  muesca_derecha = cut(muesca_d_plano, depth: 3.2 mm)
 
   // Carril del tope: resalte de cierre delante y final detrás
   sketch tope_plano on xy(z0 + 0.6 mm) {
@@ -42,22 +68,6 @@ part "Cajón 1×1" {
   // El resalte de cierre queda más bajo, para que baste un tirón suave
   sketch tope_paso_plano on xy(z0 + 0.2 mm) { paso = rect(7 mm, 3 mm, center: [16.5 mm, 9.5 mm]) }
   tope_paso = cut(tope_paso_plano, depth: 1 mm)
-
-  // Tirador en cazoleta, crece desde la mesa sin soportes
-  sketch tirador_plano on xy(z0) { tirador = rect(28 mm, 12 mm, center: [25 mm, -8 mm], corner: [4 mm, 4 mm, 0, 0]) }
-  tirador = extrude(tirador_plano, 9 mm)
-  sketch cazoleta_plano on tirador.top { hueco = rect(24 mm, 9 mm, center: [25 mm, -7.5 mm], corner: [2.5 mm, 2.5 mm, 0, 0]) }
-  cazoleta = cut(cazoleta_plano, depth: 7 mm)
-  tirador_borde = fillet(edges(tirador.top, tirador.sides), 0.8 mm)
-
-  // Portaetiquetas para una tarjeta de 32 x 13
-  sketch marco_plano on xz(2.5 mm) { marco = rect(36 mm, 15 mm, center: [25 mm, 25.5 mm], corner: [0, 0, 1 mm, 1 mm]) }
-  marco = extrude(marco_plano, 2.3 mm)
-  marco_bisel = chamfer(edges(marco.bottom, marco.end), 1.7 mm)
-  sketch ranura_plano on xz(3.8 mm) { tarjeta = rect(33 mm, 16 mm, center: [25 mm, 28.5 mm]) }
-  ranura = cut(ranura_plano, depth: 0.8 mm)
-  sketch ventana_plano on xz(6 mm) { ventana = rect(29 mm, 16 mm, center: [25 mm, 30.5 mm], corner: [1 mm, 1 mm, 0, 0]) }
-  ventana = cut(ventana_plano, depth: 2.3 mm)
 
   frame print_bed = place(caja.bottom, at: [0, 0])
   frame guia_eje = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])

@@ -1,6 +1,6 @@
 # Diseño mecánico: armazón y cajón 1×1
 
-Versión 1.0 · 25 de diciembre de 2026 · **Primera versión, sin imprimir ni probar**
+Versión 1.1 · 26 de diciembre de 2026 · **Sin imprimir ni probar**
 
 > **Alcance.** Medidas, unión entre módulos, impresión y puntos pendientes de las piezas 3D. Los archivos están en [`Mecanica/cajon_1x1/`](../Mecanica/cajon_1x1/). El modelo interactivo, con la demostración y los pasos de montaje, está en <https://claude.ai/artifact/WQjw7T1dooidhn3Hcb5AZd> (privado del autor).
 
@@ -13,7 +13,7 @@ Versión 1.0 · 25 de diciembre de 2026 · **Primera versión, sin imprimir ni p
 | Retícula | 50 mm |
 | Armazón | 50 × 50 × 135 mm (52,2 con las lengüetas) |
 | Zona trasera | 25 mm, **provisional** (§6) |
-| Interior del cajón | ≈ 39,6 × 96 × 36 mm (ancho × fondo × alto) |
+| Interior del cajón | ≈ 39,6 × 96 × 36 mm (ancho × fondo × alto), menos un poste de unos 6 × 4 mm en cada esquina delantera |
 | Holgura al deslizar | 0,2 mm |
 | Resalte del clip | 0,6 mm |
 | Agujero para inserto M2 | 3,2 mm (insertos de 3,2 a 3,5 mm de diámetro exterior) |
@@ -29,6 +29,10 @@ Objetivo: que encajen entre sí, no se muevan y se suelten con facilidad.
 **Para encajar un módulo**, el cajón tiene que estar fuera. **Para soltarlo:** desenchufa sus cables, saca su cajón y los de los vecinos de la derecha y de arriba, y tira del módulo hacia delante.
 
 ## 3. Piezas que aloja
+
+**LED RGB de 5 mm, difuso, ánodo común.** Va fijo en la tira de luz, no en el cajón, para que el cable no se mueva al abrir. Entra desde atrás en un agujero de 5,2 mm, inclinado 18° hacia abajo: es lo máximo que cabe entre el cajón y el techo del armazón. La tira tiene una ventana en su cara inferior para que la luz llegue al frente del cajón y a su interior.
+
+**Frente del cajón.** Es una pieza aparte en PETG translúcido. Baja por dos ranuras en cola de milano del cuerpo del cajón (0,2 mm de holgura por lado) y hace clic abajo. Con el cajón cerrado no puede salirse, porque la tira de luz queda 0,5 mm por encima. Para quitarlo, saca el cajón y empuja el frente hacia arriba.
 
 **Placa `modulo_cajon` (V2).** 40 × 40 × 1,6 mm. Coordenadas en mm desde la esquina superior izquierda, vista por la cara de componentes, con Y hacia abajo.
 
@@ -59,9 +63,12 @@ Todo en PETG, con boquilla de 0,4 mm (supuesta). Los STL ya están orientados so
 | Pieza | Por módulo | Sobre la cama | Perímetros | Relleno |
 |---|---|---|---|---|
 | `armazon` | 1 | El frente | 4 | 25 % |
-| `cajon` | 1 | Su base | 3 | 15 % |
+| `cajon` (cuerpo) | 1 | Su base | 3 | 15 % |
+| `frente` | 1 | De canto, sobre su borde inferior, en PETG translúcido | 2 | 100 % |
 | `luz` | 1 | Su cara inferior, en PETG translúcido | 2 | 100 % |
 | `soporte` (del final de carrera) | 1 | Su cara plana más grande | 4 | 50 % |
+
+La guía del cajón deja bajo su suelo un puente de unos 17 mm. Ya existía, pero ahora queda abierto por delante y PrusaSlicer avisa de sus apoyos: revisa esa zona en el primer cajón. Imprime **un** cajón, **un** frente y **una** tira de luz antes de hacer el resto, para comprobar el clic del frente y el brillo real.
 
 ### Antes de imprimir un armazón entero
 
@@ -94,14 +101,16 @@ El plástico engorda algo al imprimir, así que la holgura real será menor. Usa
 
 | Comprobación | Resultado |
 |---|---|
-| Piezas en reposo | Sin choques |
+| Piezas en reposo | Sin choques, también con el frente aparte y el LED |
+| Abrir el cajón de 0 a 84 mm | Sin choques, salvo el tope de cierre, que debe rozar |
+| Bajar el frente por sus ranuras | Libre hasta el clic; los resaltes aprietan unos 0,3 mm |
 | Deslizar y encajar un módulo (simulado) | Entra hasta el final, con un pico aproximado de 19 N |
 | Clip con 5 N de empuje | Margen 2,29 (mínimo exigido, 2) |
 | Clip con 8 N de empuje | Margen 1,43: **no llegaba** al mínimo de 1,5. Se bajó la carga porque 8 N lo doblaba 1,52 mm, el doble de lo necesario |
 | Clip mal impreso | Podría romperse hacia 0,77 veces la carga de prueba de 5 N |
 | Movimiento completo | **Marca contacto** entre armazones y con el cajón. Se atribuye al clip y al tope del cajón, que deben rozar; sin confirmar |
 
-Sin comprobar: la fuerza que aguanta el clip al tirar del módulo, el bloqueo del clip por el cajón y el desgaste con el uso.
+Sin comprobar: el brillo a través del frente, la fuerza del clic del frente, la fuerza que aguanta el clip al tirar del módulo, el bloqueo del clip por el cajón y el desgaste con el uso.
 
 ## 6. Pendiente
 
