@@ -138,6 +138,8 @@ Implementa la tabla de la especificación §4.1, con esta prioridad:
 | `SENSE_RELEASE` | Volver todos a entrada con pull-up |
 | `SENSE_QUERY` | Si ve algún SENSE a 0 que él no está tirando, responde con su dirección y el número de cara. Si no ve ninguno, **no responde** |
 
+**Número de cara:** 0 izquierda, 1 derecha, 2 arriba, 3 abajo, **siempre vistas de frente** (`BUS_FACE_*` en `bus.h`). La placa mira hacia atrás, así que la izquierda es J2 (PA2) y la derecha J1 (PA1). Esa traducción está solo en `firmware/module/include/faces.h`: todo el código de SENSE debe usar su tabla, y el controlador no debe invertir nada.
+
 **Interrupción en los SENSE:** al detectar un flanco de bajada que él no ha provocado, guarda el aviso "vecino nuevo en la cara k" para el siguiente `GET_STATE`.
 
 ### 3.6 Robustez
@@ -172,6 +174,8 @@ Implementa el algoritmo de `02_diseno_hardware.md` §9.2. Con un módulo por uni
 | abajo | `(x, y−1)` |
 | derecha | `(x+1, y)` |
 | izquierda | `(x−1, y)` |
+
+Las caras llegan de los módulos ya vistas de frente (§3.5): se usan tal cual.
 
 **Validaciones que debe hacer:**
 

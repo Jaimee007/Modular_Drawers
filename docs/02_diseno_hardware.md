@@ -76,8 +76,8 @@ Versión 2.0 · Octubre 2026 · **Arquitectura, componentes y decisiones técnic
 | 8 | PD0 | **LED azul** — puerta del MOSFET Q3 (PWM). Antes era el bit 5 de la dirección: con 31 módulos ya no hace falta |
 | 15 | PC5 | **Pareja a la izquierda** |
 | 1 | PD4 | **Pareja abajo** |
-| 5 | PA1 | **SENSE L** — izquierda |
-| 6 | PA2 | **SENSE R** — derecha |
+| 5 | PA1 | **SENSE_L**, conector J1 — cara **derecha** vista de frente (§9.1) |
+| 6 | PA2 | **SENSE_R**, conector J2 — cara **izquierda** vista de frente (§9.1) |
 | 19 | PD2 | **SENSE U** — arriba |
 | 20 | PD3 | **SENSE D** — abajo |
 | 17 | PC7 | **LED verde** — puerta del MOSFET Q2 (PWM) |
@@ -126,7 +126,7 @@ GND y 5V van por dos hilos cada uno, para repartir corriente (~1 A por hilo).
 | **Hilo rojo al pin 1** | En los dos extremos del latiguillo. Así el pin 1 de un módulo siempre llega al pin 1 del vecino |
 | **Longitud corta (~70 mm)** | Solo alcanza al vecino inmediato: no se pueden unir dos módulos no adyacentes |
 
-> ⚠️ **Lo que la llave NO protege:** enchufar el latiguillo en la cara equivocada (el de la izquierda en el conector de arriba). Eso produciría un mapa incorrecto. Mitigación: serigrafía `L R U D` en letra grande (ver `03_diseno_pcb.md`) y detección de conexiones no recíprocas por software.
+> ⚠️ **Lo que la llave NO protege:** enchufar el latiguillo en la cara equivocada (el de la izquierda en el conector de arriba). Eso produciría un mapa incorrecto. Mitigación: seguir la tabla de §9.1 al enchufar (la placa V2 solo lleva impresos `J1`–`J4`, sin letras de cara) y detección de conexiones no recíprocas por software.
 
 ### 3.4 No hace falta conectar todas las caras
 
@@ -158,6 +158,8 @@ Cinco puentes de soldadura a GND (JP0–JP4), leídos con las pull-up internas. 
 |---|---|
 | **JP7** | Mi cajón continúa **a la izquierda** |
 | **JP8** | Mi cajón continúa **hacia abajo** |
+
+Izquierda y derecha son siempre **vistas de frente**. JP7 no es un conector, así que el espejo de la placa (§9.1) no le afecta.
 
 Para un cajón 2×1 horizontal, solo el módulo de la **derecha** cierra JP7.
 
@@ -299,7 +301,7 @@ Cada salto entre módulos pasa por dos contactos IDC y unos centímetros de cabl
 | `PING` | Responde con dirección, versión de firmware, emparejamiento y estado del cajón |
 | `SET_LED` | Cambia color o efecto (fijo, parpadeo, fundido, apagado) |
 | `GET_STATE` | Estado del cajón y avisos pendientes (p. ej. "vecino nuevo") |
-| `SENSE_DRIVE n` | Pone a 0 el SENSE número n |
+| `SENSE_DRIVE n` | Pone a 0 el SENSE de la cara n, vista de frente (§9.1) |
 | `SENSE_RELEASE` | Suelta todos los SENSE |
 | `SENSE_QUERY` | "¿Ves algún SENSE a 0?" → responde con su dirección y el número de cara |
 | `IDENTIFY` | Hace parpadear el módulo para localizarlo |
@@ -313,6 +315,19 @@ Cada salto entre módulos pasa por dos contactos IDC y unos centímetros de cabl
 - En reposo, cada SENSE es una **entrada con pull-up** y lee 1.
 - Para avisar, el micro **pone su pin a 0**. Nunca lo fuerza a 1, así que dos módulos activándolo a la vez no provocan cortocircuito.
 - **Resistencia de 1 kΩ en serie** en cada SENSE, por la misma razón que en DATA.
+
+**Caras y conectores del módulo.** La placa se monta mirando hacia atrás, así que vista de frente J1 queda a la derecha y J2 a la izquierda. El firmware lo corrige; el esquema y la placa no cambian.
+
+| Cara, vista de frente | N.º en el bus | Conector | Red | Pin |
+|---|---|---|---|---|
+| izquierda | 0 | **J2** | SENSE_R | PA2 |
+| derecha | 1 | **J1** | SENSE_L | PA1 |
+| arriba | 2 | J3 | SENSE_U | PD2 |
+| abajo | 3 | J4 | SENSE_D | PD3 |
+
+> ⚠️ **El intercambio se hace en un solo sitio:** `firmware/module/include/faces.h`. Por el bus viajan siempre caras vistas de frente (`BUS_FACE_*` en `firmware/common/bus.h`), y el controlador las usa tal cual. Si además las invirtiera la base, el mapa volvería a salir en espejo.
+
+**Al montar:** J1 va al vecino de la derecha y J2 al de la izquierda, vistos de frente. Trabajando desde detrás, cada conector va al vecino que tiene en su mismo lado.
 
 ### 9.2 Algoritmo (en el controlador)
 
@@ -375,6 +390,8 @@ Cada salto entre módulos pasa por dos contactos IDC y unos centímetros de cabl
 El LED RGB y el final de carrera de la base se prueban con `base_rgb_led` (`07_pruebas_banco.md`).
 
 El pull-up de 4,7 kΩ va de DATA a **3V3 de la SuperMini** (único del sistema). Los cuatro SENSE de la base van a sus cuatro box header, igual que en un módulo.
+
+> **Izquierda y derecha de la base, sin decidir.** Aquí L y R son las caras de la base **vistas de frente**. Su placa se va a rediseñar: cuando se sepa hacia dónde mira, hay que comprobar que el conector L queda de verdad a la izquierda. Es un asunto de los pines de la base; las caras que envían los módulos no se tocan.
 
 ---
 
