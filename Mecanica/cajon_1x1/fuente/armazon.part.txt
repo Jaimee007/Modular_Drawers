@@ -1,0 +1,208 @@
+partdown 3
+part "Armazón 1×1" {
+  material "PETG"
+  color "#e6e1d6"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  param fondo = 135 mm in 130..150 mm "Fondo total"
+  param zona_trasera = 25 mm in 20..40 mm "Zona trasera"
+  // why: filament swells about 0.05 a face, so -0.1 a side prints as touching; raise it if the frames wobble, lower it if they stick
+  param apriete = -0.1 mm in -0.3..0.1 mm "Apriete de la unión"
+  param holgura = 0.2 mm in 0.15..0.3 mm "Holgura al deslizar"
+  param clic = 0.6 mm in 0.4..0.7 mm "Resalte del clip"
+  param inserto_d = 3.2 mm in 2.8..3.6 mm "Agujero del inserto M2"
+
+  let u = 50 mm
+  let pos = 35 mm
+  let lado = u - 0.2 mm
+  let asiento = fondo - zona_trasera
+  // why: tip and floor never touch, so a tight print pulls the frames together instead of jamming
+  let tl = 2.5 mm - holgura
+  let tr = 2.5 mm + holgura
+  let ancho = formula(x, g, is: 4 mm + 0.6 * x + 1.166 * g)
+
+  // Cuerpo exterior, 0,2 menor que la retícula para que las caras no rocen
+  sketch contorno on xz { caja = rect(lado, lado, center: [u / 2, u / 2], corner: 1 mm) }
+  cuerpo = extrude(contorno, fondo, down: true)
+
+  // Quita la rebaba de la primera capa
+  bisel_frontal = chamfer(edges(cuerpo.front, cuerpo.sides), 0.4 mm)
+
+  // Hueco del cajón, abierto por delante y por detrás
+  sketch hueco_plano on xz { hueco = rect(46 mm, 46 mm, center: [u / 2, u / 2]) }
+  hueco = cut(hueco_plano)
+
+  // Costillas que dan espesor a las dos ranuras; la de abajo guía el cajón
+  sketch costillas_plano on xz {
+    izquierda = polygon([[1 mm, 26.5 mm], [4.5 mm, 26.5 mm], [4.5 mm, 43.5 mm], [1 mm, 43.5 mm]])
+    abajo = polygon([[26.5 mm, 1 mm], [43.5 mm, 1 mm], [43.5 mm, 4.5 mm], [26.5 mm, 4.5 mm]])
+  }
+  costillas = extrude(costillas_plano, fondo, down: true)
+
+  // Colas de milano a la derecha y arriba
+  let lengua_d = formula(g, is: polygon([[u - 1 mm, pos - ancho(-1 mm, g)], [u + tl, pos - ancho(tl, g)], [u + tl, pos + ancho(tl, g)], [u - 1 mm, pos + ancho(-1 mm, g)]]))
+  let lengua_a = formula(g, is: polygon([[pos - ancho(-1 mm, g), u - 1 mm], [pos - ancho(tl, g), u + tl], [pos + ancho(tl, g), u + tl], [pos + ancho(-1 mm, g), u - 1 mm]]))
+  sketch lenguas_plano on xz {
+    derecha = lengua_d(-holgura)
+    arriba = lengua_a(-holgura)
+  }
+  lenguas = extrude(lenguas_plano, fondo, down: true)
+
+  // Zona ajustada de las lenguas: solo aprieta en la posición final
+  sketch ld_d1 on xz(-16 mm) { perfil = lengua_d(-holgura) }
+  sketch ld_d2 on xz(-21 mm) { perfil = lengua_d(apriete / 2) }
+  sketch ld_d3 on xz(-27 mm) { perfil = lengua_d(apriete / 2) }
+  sketch ld_d4 on xz(-32 mm) { perfil = lengua_d(-holgura) }
+  sube_d = loft([ld_d1, ld_d2])
+  apoyo_d = extrude(ld_d2, 6 mm, down: true)
+  baja_d = loft([ld_d3, ld_d4])
+  sketch ld_a1 on xz(-16 mm) { perfil = lengua_a(-holgura) }
+  sketch ld_a2 on xz(-21 mm) { perfil = lengua_a(apriete / 2) }
+  sketch ld_a3 on xz(-27 mm) { perfil = lengua_a(apriete / 2) }
+  sketch ld_a4 on xz(-32 mm) { perfil = lengua_a(-holgura) }
+  sube_a = loft([ld_a1, ld_a2])
+  apoyo_a = extrude(ld_a2, 6 mm, down: true)
+  baja_a = loft([ld_a3, ld_a4])
+
+  // La misma zona ajustada al fondo
+  apoyos_l_fondo = repeat(sube_d + apoyo_d + baja_d + sube_a + apoyo_a + baja_a, count: 2, by: [0, 84 mm, 0])
+
+  // Ranuras a la izquierda y abajo, abiertas en los dos extremos
+  let ranura_i = formula(g, is: polygon([[-1 mm, pos - ancho(-1 mm, g)], [tr, pos - ancho(tr, g)], [tr, pos + ancho(tr, g)], [-1 mm, pos + ancho(-1 mm, g)]]))
+  let ranura_b = formula(g, is: polygon([[pos - ancho(-1 mm, g), -1 mm], [pos - ancho(tr, g), tr], [pos + ancho(tr, g), tr], [pos + ancho(-1 mm, g), -1 mm]]))
+  sketch ranura_justa_plano on xz(1 mm) {
+    izquierda = ranura_i(-apriete / 2)
+    abajo = ranura_b(-apriete / 2)
+  }
+  ranura_justa = cut(ranura_justa_plano)
+  sketch r0 on xz {
+    izquierda = ranura_i(holgura)
+    abajo = ranura_b(holgura)
+  }
+  ranura_delante = cut(r0, depth: 16 mm)
+  sketch r1 on xz(-32 mm) {
+    izquierda = ranura_i(holgura)
+    abajo = ranura_b(holgura)
+  }
+  ranura_centro = cut(r1, depth: 68 mm)
+  sketch r2 on xz(-116 mm) {
+    izquierda = ranura_i(holgura)
+    abajo = ranura_b(holgura)
+  }
+  ranura_fondo = cut(r2, depth: fondo - 116 mm)
+
+  // Rampas entre la ranura holgada y la justa
+  sketch rn_i1 on xz(-16 mm) { perfil = ranura_i(holgura) }
+  sketch rn_i2 on xz(-21 mm) { perfil = ranura_i(-apriete / 2) }
+  sketch rn_i3 on xz(-27 mm) { perfil = ranura_i(-apriete / 2) }
+  sketch rn_i4 on xz(-32 mm) { perfil = ranura_i(holgura) }
+  entra_i = cut(loft: [rn_i1, rn_i2])
+  sale_i = cut(loft: [rn_i3, rn_i4])
+  sketch rn_b1 on xz(-16 mm) { perfil = ranura_b(holgura) }
+  sketch rn_b2 on xz(-21 mm) { perfil = ranura_b(-apriete / 2) }
+  sketch rn_b3 on xz(-27 mm) { perfil = ranura_b(-apriete / 2) }
+  sketch rn_b4 on xz(-32 mm) { perfil = ranura_b(holgura) }
+  entra_b = cut(loft: [rn_b1, rn_b2])
+  sale_b = cut(loft: [rn_b3, rn_b4])
+  rampas_fondo = repeat(entra_i + sale_i + entra_b + sale_b, count: 2, by: [0, 84 mm, 0])
+
+  // Rebaja que deja fina la lengüeta del clip izquierdo
+  sketch clip_i_fino on yz(3.2 mm) { zona = rect(9.6 mm, 11.3 mm, center: [3.8 mm, 35.05 mm]) }
+  clip_i_rebaje = cut(clip_i_fino, depth: 4 mm)
+  // Corte que suelta la lengüeta por tres lados, en pico para imprimir sin soportes
+  let corte = [[-1 mm, 40.1 mm], [8 mm, 40.1 mm], [8 mm, 29.4 mm], [8.6 mm, 29.4 mm], [14.25 mm, 35.05 mm], [8.6 mm, 40.7 mm], [-1 mm, 40.7 mm]]
+  sketch clip_i_corte on yz(5 mm) { corte = polygon(corte) }
+  clip_i_libre = cut(clip_i_corte, depth: 6 mm)
+  // Resalte que entra en la muesca del vecino
+  let cresta = tl - clic
+  sketch clip_i_resalte on xy(37 mm) { resalte = polygon([[3.4 mm, 3.7 mm - 3.4 mm + cresta], [cresta, 3.7 mm], [cresta, 4.3 mm], [3.4 mm, 4.3 mm + 3.4 mm - cresta]]) }
+  clip_i = extrude(clip_i_resalte, 2.6 mm)
+
+  // El mismo clip en la ranura de abajo
+  sketch clip_b_fino on xy(3.2 mm) { zona = rect(11.3 mm, 9.6 mm, center: [35.05 mm, 3.8 mm]) }
+  clip_b_rebaje = cut(clip_b_fino, depth: 4 mm)
+  sketch clip_b_corte on xy(5 mm) { corte = polygon([[40.1 mm, -1 mm], [40.1 mm, 8 mm], [29.4 mm, 8 mm], [29.4 mm, 8.6 mm], [35.05 mm, 14.25 mm], [40.7 mm, 8.6 mm], [40.7 mm, -1 mm]]) }
+  clip_b_libre = cut(clip_b_corte, depth: 6 mm)
+  sketch clip_b_resalte on yz(37 mm) { resalte = polygon([[3.7 mm - 3.4 mm + cresta, 3.4 mm], [3.7 mm, cresta], [4.3 mm, cresta], [4.3 mm + 3.4 mm - cresta, 3.4 mm]]) }
+  clip_b = extrude(clip_b_resalte, 2.6 mm)
+
+  // Muescas de las lenguas donde entra el clip
+  let mx = tl - clic - 0.15 mm
+  sketch muesca_d_plano on xy(41.5 mm) { muesca = polygon([[u + mx, 3.85 mm], [u + mx, 4.15 mm], [u + 3 mm, 4.15 mm + 3 mm - mx], [u + 3 mm, 3.85 mm - 3 mm + mx]]) }
+  muesca_d = cut(muesca_d_plano, depth: 10 mm)
+  sketch muesca_a_plano on yz(41.5 mm) { muesca = polygon([[3.85 mm, u + mx], [4.15 mm, u + mx], [4.15 mm + 3 mm - mx, u + 3 mm], [3.85 mm - 3 mm + mx, u + 3 mm]]) }
+  muesca_a = cut(muesca_a_plano, depth: 10 mm)
+
+  // Bisel en las dos puntas de cada lengua para que entre sola
+  let punta = [[-1 mm, u + 1 mm], [0, u + 1.3 mm], [1.3 mm, u + 2.6 mm], [1.3 mm, u + 3 mm], [-1 mm, u + 3 mm]]
+  let cola = [[fondo + 1 mm, u + 1 mm], [fondo, u + 1.3 mm], [fondo - 1.3 mm, u + 2.6 mm], [fondo - 1.3 mm, u + 3 mm], [fondo + 1 mm, u + 3 mm]]
+  sketch entrada_a_plano on yz(42 mm) {
+    delante = polygon(punta)
+    detras = polygon(cola)
+  }
+  entrada_a = cut(entrada_a_plano, depth: 14 mm)
+  sketch entrada_d_plano on xy(42 mm) {
+    delante = polygon([[u + 1 mm, -1 mm], [u + 1.3 mm, 0], [u + 2.6 mm, 1.3 mm], [u + 3 mm, 1.3 mm], [u + 3 mm, -1 mm]])
+    detras = polygon([[u + 1 mm, fondo + 1 mm], [u + 1.3 mm, fondo], [u + 2.6 mm, fondo - 1.3 mm], [u + 3 mm, fondo - 1.3 mm], [u + 3 mm, fondo + 1 mm]])
+  }
+  entrada_d = cut(entrada_d_plano, depth: 14 mm)
+
+  // Pasos de cable hacia los cuatro vecinos, en el borde trasero
+  sketch paso_lados_plano on yz(60 mm) { paso = rect(16 mm, 17.5 mm, center: [fondo - 7 mm, 17.25 mm], corner: 1.5 mm) }
+  paso_lados = cut(paso_lados_plano)
+  sketch paso_alto_plano on xy(60 mm) { paso = rect(17.5 mm, 16 mm, center: [17.25 mm, fondo - 7 mm], corner: 1.5 mm) }
+  paso_alto = cut(paso_alto_plano)
+
+  // Esquina donde se atornilla el soporte del interruptor y la placa
+  sketch taco_a_base on xz(-asiento) { taco = rect(8.1 mm, 8.3 mm, center: [44.95 mm, 44.85 mm]) }
+  sketch taco_a_medio on xz(-asiento + 5 mm) { taco = rect(8.1 mm, 8.3 mm, center: [44.95 mm, 44.85 mm]) }
+  sketch taco_a_punta on xz(-asiento + 12.5 mm) { taco = rect(1.2 mm, 1.2 mm, center: [48.4 mm, 48.4 mm]) }
+  taco_a = extrude(taco_a_base, 5 mm)
+  taco_a_cuna = loft([taco_a_medio, taco_a_punta])
+
+  // Esquina opuesta, 3 mm más atrás porque ahí la placa apoya directamente
+  sketch taco_b_base on xz(-asiento - 3 mm) { taco = rect(10.6 mm, 10.4 mm, center: [6.3 mm, 6.2 mm]) }
+  sketch taco_b_medio on xz(-asiento + 5 mm) { taco = rect(10.6 mm, 10.4 mm, center: [6.3 mm, 6.2 mm]) }
+  sketch taco_b_punta on xz(-asiento + 12 mm) { taco = rect(1.2 mm, 1.2 mm, center: [1.6 mm, 1.6 mm]) }
+  taco_b = extrude(taco_b_base, 8 mm)
+  taco_b_cuna = loft([taco_b_medio, taco_b_punta])
+
+  // Agujeros para los insertos roscados M2 y la punta del tornillo
+  frame seat_a = place(origin: [43.6 mm, asiento, 43.67 mm], z: [0, 1, 0])
+  frame seat_b = place(origin: [8.9 mm, asiento + 3 mm, 8.72 mm], z: [0, 1, 0])
+  inserto_a = hole(seat_a, at: [0, 0], d: inserto_d, depth: 4.5 mm)
+  inserto_b = hole(seat_b, at: [0, 0], d: inserto_d, depth: 4.5 mm)
+  punta_b = hole(seat_b, at: [0, 0], d: 2.4 mm, depth: 7 mm)
+
+  // Tope suave del cajón: lo mantiene cerrado y avisa antes de que se salga
+  sketch tope_plano on yz(14 mm) { tope = polygon([[5.3 mm, 1.7 mm], [6 mm, 2.4 mm], [7.5 mm, 2.4 mm], [8.2 mm, 1.7 mm]]) }
+  tope = extrude(tope_plano, 5 mm)
+
+  // Canal para llevar los cables del LED hasta la placa
+  sketch canal_plano on xz(-17 mm) { canal = polygon([[7 mm, 48.5 mm], [7 mm, 44.6 mm], [4.6 mm, 44.6 mm], [4.6 mm, 43.4 mm], [8.2 mm, 43.4 mm], [8.2 mm, 48.5 mm]]) }
+  canal = extrude(canal_plano, 85 mm, down: true)
+  // Arranque inclinado del canal, para que no cuelgue al imprimir
+  sketch canal_sesgo on yz(8.6 mm) { sesgo = polygon([[16 mm, 48 mm], [17 mm, 48 mm], [22 mm, 43 mm], [16 mm, 43 mm]]) }
+  canal_arranque = cut(canal_sesgo, depth: 4.4 mm)
+  sketch canal_sesgo2 on xy(44.6 mm) { sesgo = polygon([[4.5 mm, 20 mm], [7 mm, 20 mm], [7 mm, 21.5 mm], [4.5 mm, 24 mm]]) }
+  canal_labio = cut(canal_sesgo2, depth: 1.4 mm)
+
+  // Huecos donde encaja la tira de luz
+  sketch enganche_plano on xz(-7 mm) {
+    derecho = rect(1.5 mm, 4 mm, center: [47.75 mm, 44.5 mm])
+    izquierdo = rect(1 mm, 2.2 mm, center: [4.5 mm, 42.9 mm])
+  }
+  enganche = cut(enganche_plano, depth: 2 mm)
+
+  frame print_bed = place(cuerpo.front, at: [0, 0])
+  frame origen = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame carril = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame derecha = place(origin: [u, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame arriba = place(origin: [0, 0, u], z: [0, -1, 0], x: [1, 0, 0])
+  frame tornillo_a = place(origin: [43.6 mm, asiento + 4.6 mm, 43.67 mm], z: [0, 1, 0])
+  frame tornillo_b = place(origin: [8.9 mm, asiento + 4.6 mm, 8.72 mm], z: [0, 1, 0])
+  frame placa = place(origin: [46.25 mm, asiento + 3 mm, 46.25 mm], z: [0, 1, 0], x: [-1, 0, 0])
+
+  check min_wall >= 1 mm
+}

@@ -1,0 +1,10 @@
+partdown 3
+part "Inserto roscado M2" {
+  material "360 brass"
+  color "#c9a24a"
+  bought
+  designation "M2 x 3 mm, exterior 3,2 a 3,5 mm, para plástico"
+  sketch cuerpo_plano on xy { cuerpo = circle(d: 3.2 mm) - circle(d: 2 mm) }
+  cuerpo = extrude(cuerpo_plano, 3 mm, down: true)
+  frame boca = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

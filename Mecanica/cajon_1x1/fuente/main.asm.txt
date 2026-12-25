@@ -1,0 +1,6 @@
+partdown 3
+assembly "Cajonera modular 1×1" {
+  use izq = assembly("modulo.asm")
+  use der = assembly("modulo.asm", abierto: 45 mm)
+  joint desliza = prismatic(izq.armazon.derecha, der.armazon.carril, same_way: true, limit: 0..150 mm, at: 0)
+}

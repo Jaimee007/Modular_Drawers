@@ -1,0 +1,289 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "4.156",
+ "physics": 8,
+ "result": "simulated",
+ "about": "Busca una pieza y encaja otro módulo hasta que hace clic",
+ "place": "workbench",
+ "design": {
+  "hollow": [
+   "izq.cajon",
+   "der.cajon"
+  ],
+  "bends": [
+   {
+    "part": "der.armazon",
+    "from": [
+     "-1 mm",
+     "-1.5 mm",
+     "27.5 mm"
+    ],
+    "to": [
+     "8 mm",
+     "8.3 mm",
+     "40.4 mm"
+    ]
+   }
+  ],
+  "flexible": [
+   "izq.cajon",
+   "der.cajon"
+  ]
+ },
+ "grips": {
+  "der.armazon": {
+   "kind": "claw",
+   "at": [
+    "25 mm",
+    "70 mm",
+    "30 mm"
+   ],
+   "from": [
+    0,
+    0,
+    1
+   ],
+   "thumb": [
+    1,
+    0,
+    0
+   ]
+  },
+  "izq.armazon": {
+   "kind": "claw",
+   "at": [
+    "25 mm",
+    "70 mm",
+    "30 mm"
+   ],
+   "from": [
+    0,
+    0,
+    1
+   ],
+   "thumb": [
+    -1,
+    0,
+    0
+   ]
+  },
+  "izq.cajon": {
+   "kind": "pinch",
+   "at": [
+    "25 mm",
+    "-9 mm",
+    "7 mm"
+   ],
+   "from": [
+    0,
+    -1,
+    0
+   ],
+   "thumb": [
+    0,
+    0,
+    1
+   ]
+  },
+  "der.cajon": {
+   "kind": "pinch",
+   "at": [
+    "25 mm",
+    "-9 mm",
+    "7 mm"
+   ],
+   "from": [
+    0,
+    -1,
+    0
+   ],
+   "thumb": [
+    0,
+    0,
+    1
+   ]
+  }
+ },
+ "props": {
+  "pila": {
+   "model": "aa_battery",
+   "at": [
+    "izq.cajon",
+    "15.6 mm",
+    "60 mm",
+    "11.2 mm"
+   ],
+   "turn": [
+    "90 deg",
+    0,
+    0
+   ]
+  },
+  "moneda": {
+   "model": "coin",
+   "at": [
+    "izq.cajon",
+    "33.5 mm",
+    "22 mm",
+    "6.6 mm"
+   ]
+  },
+  "moneda2": {
+   "model": "coin",
+   "at": [
+    "izq.cajon",
+    "33.5 mm",
+    "50 mm",
+    "6.6 mm"
+   ]
+  },
+  "destornillador": {
+   "model": "screwdriver",
+   "at": [
+    "210 mm",
+    "230 mm",
+    0
+   ],
+   "turn": [
+    0,
+    0,
+    "10 deg"
+   ]
+  },
+  "taza": {
+   "model": "mug",
+   "at": [
+    "-110 mm",
+    "180 mm",
+    0
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   "-28 deg",
+   "12 deg"
+  ],
+  "at": [
+   "50 mm",
+   "-10 mm",
+   "28 mm"
+  ],
+  "span": "380 mm"
+ },
+ "scenes": [
+  {
+   "title": "Encajar y bloquear",
+   "duration": "9.5 s",
+   "expect": [
+    "joint of desliza under 1 mm",
+    "joint of der.cajon_abre over 50 mm",
+    "design stays upright"
+   ],
+   "joints": {
+    "desliza": {
+     "start": "145 mm"
+    },
+    "der.cajon_abre": {
+     "start": "84 mm"
+    }
+   },
+   "steps": [
+    {
+     "t": 0,
+     "for": "0.05 s",
+     "change": "der.cajon",
+     "shift": [
+      0,
+      "-40 mm",
+      0
+     ]
+    },
+    {
+     "t": "0.8 s",
+     "for": "2.4 s",
+     "drive": "desliza",
+     "to": 0,
+     "grip": "der.armazon",
+     "button": "Encajar el módulo",
+     "steady": true,
+     "most": "60 N"
+    },
+    {
+     "t": "4.2 s",
+     "for": "0.5 s",
+     "change": "der.cajon",
+     "shift": [
+      0,
+      0,
+      0
+     ],
+     "button": "Meter el cajón"
+    },
+    {
+     "t": "4.7 s",
+     "for": "1.4 s",
+     "drive": "der.cajon_abre",
+     "to": 0,
+     "grip": "der.cajon",
+     "steady": true
+    },
+    {
+     "t": "7 s",
+     "for": "1.4 s",
+     "drive": "der.cajon_abre",
+     "to": "60 mm",
+     "grip": "der.cajon",
+     "steady": true,
+     "button": "Abrir el cajón"
+    }
+   ]
+  },
+  {
+   "title": "Buscar una pieza",
+   "duration": "8 s",
+   "expect": [
+    "joint of izq.cajon_abre over 60 mm"
+   ],
+   "joints": {
+    "der.cajon_abre": {
+     "start": 0
+    }
+   },
+   "steps": [
+    {
+     "t": "0.4 s",
+     "for": "0.4 s",
+     "change": "izq.luz",
+     "glow": 1,
+     "color": "#3f7dff",
+     "button": "Buscar"
+    },
+    {
+     "t": "2.6 s",
+     "for": "1.4 s",
+     "drive": "izq.cajon_abre",
+     "to": "70 mm",
+     "grip": "izq.cajon",
+     "button": "Abrir",
+     "steady": true
+    },
+    {
+     "t": "3 s",
+     "for": "0.3 s",
+     "change": "izq.luz",
+     "glow": 1,
+     "color": "#38d26b"
+    },
+    {
+     "t": "5 s",
+     "for": "0.5 s",
+     "change": "izq.luz",
+     "glow": 1,
+     "color": "#fff6e0"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+# Diseño mecánico: armazón y cajón 1×1
+
+Versión 1.0 · 25 de diciembre de 2026 · **Primera versión, sin imprimir ni probar**
+
+> **Alcance.** Medidas, unión entre módulos, impresión y puntos pendientes de las piezas 3D. Los archivos están en [`Mecanica/cajon_1x1/`](../Mecanica/cajon_1x1/). El modelo interactivo, con la demostración y los pasos de montaje, está en <https://claude.ai/artifact/WQjw7T1dooidhn3Hcb5AZd> (privado del autor).
+
+---
+
+## 1. Medidas principales
+
+| Elemento | Medida |
+|---|---|
+| Retícula | 50 mm |
+| Armazón | 50 × 50 × 135 mm (52,2 con las lengüetas) |
+| Zona trasera | 25 mm, **provisional** (§6) |
+| Interior del cajón | ≈ 39,6 × 96 × 36 mm (ancho × fondo × alto) |
+| Holgura al deslizar | 0,2 mm |
+| Resalte del clip | 0,6 mm |
+| Agujero para inserto M2 | 3,2 mm (insertos de 3,2 a 3,5 mm de diámetro exterior) |
+
+## 2. Unión entre armazones
+
+Objetivo: que encajen entre sí, no se muevan y se suelten con facilidad.
+
+- **Colas de milano** en las cuatro caras: lengüetas a la derecha y arriba, ranuras a la izquierda y abajo. El módulo se desliza desde el frente.
+- **Dos zonas ajustadas** por lengüeta, que solo aprietan en la posición final y deberían quitar el juego.
+- **Clip** que encaja al final del recorrido. Con el cajón metido, el clip no debería poder doblarse.
+
+**Para encajar un módulo**, el cajón tiene que estar fuera. **Para soltarlo:** desenchufa sus cables, saca su cajón y los de los vecinos de la derecha y de arriba, y tira del módulo hacia delante.
+
+## 3. Piezas que aloja
+
+**Placa `modulo_cajon` (V2).** 40 × 40 × 1,6 mm. Coordenadas en mm desde la esquina superior izquierda, vista por la cara de componentes, con Y hacia abajo.
+
+| Elemento | Centro (X, Y) |
+|---|---|
+| Taladros M2, Ø2,2 | (2,65, 2,58) y (37,35, 37,53) |
+| J1, izquierda | (4,90, 18,34) |
+| J2, derecha | (35,13, 20,12) |
+| J3, arriba | (20,00, 4,88) |
+| J4, abajo | (24,46, 34,85) |
+| J5, programación | (26,37, 14,28) |
+| J6, LED | (3,55, 32,30) |
+| J7, final de carrera | (7,95, 4,12) |
+
+**Final de carrera DM1-01P-30-3** ([plano de Multicomp](https://www.farnell.com/datasheets/2945636.pdf)). Las alturas se miden desde la base del cuerpo.
+
+| Elemento | Medida |
+|---|---|
+| Cuerpo | 12,8 × 6,5 × 5,8 mm |
+| Taladros | 2 de Ø2,2, separados 6,5 mm, a 1,5 mm de la base |
+| Patillas | COM, NO, NC, cada 5,08 mm |
+| Palanca libre / al conmutar | 10,4 ±0,8 / 8,8 ±0,8 mm |
+
+## 4. Impresión
+
+Todo en PETG, con boquilla de 0,4 mm (supuesta). Los STL ya están orientados sobre la cama y, según el modelo, no necesitan soportes.
+
+| Pieza | Por módulo | Sobre la cama | Perímetros | Relleno |
+|---|---|---|---|---|
+| `armazon` | 1 | El frente | 4 | 25 % |
+| `cajon` | 1 | Su base | 3 | 15 % |
+| `luz` | 1 | Su cara inferior, en PETG translúcido | 2 | 100 % |
+| `soporte` (del final de carrera) | 1 | Su cara plana más grande | 4 | 50 % |
+
+### Antes de imprimir un armazón entero
+
+1. En el laminador, corta `armazon.stl` a 35 mm desde el frente e imprime dos trozos delanteros. Ahí están el clip y la primera zona ajustada.
+2. Deslízalos uno en otro hasta el clic. Deben entrar a mano y quedar sin juego.
+3. Si bailan, sube el parámetro «Apriete de la unión» 0,05 mm; si se atascan, bájalo 0,05 mm. Repite.
+4. Encaja y suelta el clip varias veces.
+
+### Material adicional por módulo
+
+- 4 tornillos **M2×8** y 4 insertos M2. Los M2×6 de `bom_5_cajones.md` son cortos para el final de carrera, que mide 5,8 mm de grueso.
+- Cable del LED de **250 mm**: el recorrido hasta J6 es de unos 210 mm.
+- Latiguillos de **70 mm**: los conectores vecinos quedan a unos 20 mm entre centros, pero el recorrido dibujado mide unos 61 mm. Prueba uno antes de hacer más.
+
+## 5. Qué se ha comprobado (solo por cálculo)
+
+| Comprobación | Resultado |
+|---|---|
+| Piezas en reposo | Sin choques |
+| Deslizar y encajar un módulo (simulado) | Entra hasta el final, con un pico aproximado de 19 N |
+| Clip con 5 N de empuje | Margen 2,29 (mínimo exigido, 2) |
+| Clip con 8 N de empuje | Margen 1,43: **no llegaba** al mínimo de 1,5. Se bajó la carga porque 8 N lo doblaba 1,52 mm, el doble de lo necesario |
+| Clip mal impreso | Podría romperse hacia 0,77 veces la carga de prueba de 5 N |
+| Movimiento completo | **Marca contacto** entre armazones y con el cajón. Se atribuye al clip y al tope del cajón, que deben rozar; sin confirmar |
+
+Sin comprobar: la fuerza que aguanta el clip al tirar del módulo, el bloqueo del clip por el cajón y el desgaste con el uso.
+
+## 6. Pendiente
+
+| # | Asunto | Qué hace falta |
+|---|---|---|
+| 1 | **J1 y J2 quedan en espejo.** La placa mira hacia atrás: vista de frente, J1 (izquierda) está a la derecha. Sin corregirlo, el mapa de posiciones sale invertido | Decidir si se intercambian izquierda y derecha en el firmware. Girar la placa invertiría arriba y abajo |
+| 2 | Zona trasera de 25 mm | Medir el conector con el cable enchufado y doblado: hay unos 11 mm libres detrás de los conectores de la placa |
+| 3 | Holguras de la unión | Pieza de prueba y modelo de impresora |
+| 4 | Módulo base | La placa `base_perforada` actual (50 × 36 mm) no cabe en los 46 mm interiores. Faltan también las medidas de la plaquita USB-C |
+
+## 7. Diferencias con el documento 02
+
+El `02_diseno_hardware.md` §11 no se ha modificado. Si se aprueba este diseño, hay que actualizarlo:
+
+| Asunto | Documento 02 | Este diseño |
+|---|---|---|
+| Profundidad | 130 mm | 135 mm |
+| Zona trasera | 20 mm | 25 mm |
+| Armazón en la cama | Sobre la cara trasera | Sobre el frente (al revés necesitaría soportes) |
+| Tope de la unión | Ranura cerrada en los últimos 3 mm | Ranura abierta en los dos extremos, con clip |
+
+El `03_diseno_pcb.md` habla además de una placa de ~30 × 30 mm con la muesca de los conectores hacia el centro. La V2 mide 40 × 40 mm y las muescas miran hacia el borde.

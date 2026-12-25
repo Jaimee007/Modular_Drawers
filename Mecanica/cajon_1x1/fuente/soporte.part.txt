@@ -1,0 +1,30 @@
+partdown 3
+part "Soporte del interruptor" {
+  material "PETG"
+  color "#8d9791"
+  made by print(walls: 4, infill: 50)
+  or made by print(process: "SLS"), material "PA12"
+
+  use armazon = part("armazon.part")
+  param inserto_d = 3.2 mm in 2.8..3.6 mm "Agujero del inserto M2"
+  // why: the lever sits 7.5 above its base with the drawer shut, below the 8.0 worst-case switching point
+  param base_y = 105 mm in 103..108 mm "Posición del interruptor"
+
+  let y0 = armazon.asiento
+
+  // Pletina que queda pinzada entre la esquina del armazón y la placa
+  sketch pletina_plano on xz(-y0) { pletina = polygon([[43.9 mm, 23.5 mm], [47.6 mm, 23.5 mm], [47.6 mm, 47.6 mm], [40.9 mm, 47.6 mm], [40.9 mm, 40.7 mm], [43.9 mm, 40.7 mm]]) }
+  pletina = extrude(pletina_plano, 3 mm, down: true)
+
+  // Pared a la que se atornilla el interruptor
+  sketch pared_plano on xz(-y0 - 1 mm) { pared = rect(3.7 mm, 16.8 mm, center: [45.75 mm, 31.9 mm]) }
+  pared = extrude(pared_plano, y0 + 1 mm - base_y + 5.5 mm)
+
+  paso_tornillo = hole(pletina.back, at: [-43.6 mm, 43.67 mm], d: 2.3 mm)
+  insertos = hole(pared.left, at: [[-base_y + 1.5 mm, 28.15 mm], [-base_y + 1.5 mm, 34.65 mm]], d: inserto_d)
+
+  frame print_bed = place(pared.right, at: [0, 0])
+  frame origen = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame interruptor = place(origin: [38.1 mm, base_y, 25 mm], z: [1, 0, 0], x: [0, 0, 1])
+  frame tornillos = place(pared.left, at: [[-base_y + 1.5 mm, 28.15 mm], [-base_y + 1.5 mm, 34.65 mm]])
+}

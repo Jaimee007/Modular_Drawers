@@ -1,0 +1,566 @@
+{
+ "title": "Build it",
+ "about": "Imprime y monta los módulos",
+ "show": "build",
+ "format": "4.156",
+ "buy": [
+  {
+   "name": "Filamento {material}",
+   "parts": [
+    "armazon.part",
+    "cajon.part",
+    "soporte.part"
+   ],
+   "note": "Unos {parts.mass as mass} para los dos módulos, más las pruebas. Opaco, para: {parts}",
+   "inputs": [
+    "material = PETG"
+   ]
+  },
+  {
+   "name": "Filamento {material} natural o translúcido",
+   "parts": [
+    "luz.part"
+   ],
+   "note": "Unos {parts.mass as mass}. Deja pasar la luz del LED.",
+   "inputs": [
+    "material = PETG or PLA"
+   ]
+  },
+  {
+   "name": "LED RGB de 5 mm, difuso, ánodo común",
+   "count": 2,
+   "note": "Uno por módulo."
+  },
+  {
+   "name": "Cable de 4 hilos con conector hembra 1×4 de 2,54 mm, 250 mm",
+   "count": 2,
+   "note": "Del LED a J6. Los de 150 mm no llegan."
+  },
+  {
+   "name": "Cable de 2 hilos con conector hembra 1×2 de 2,54 mm, 150 mm",
+   "count": 2,
+   "note": "Del final de carrera a J7."
+  },
+  {
+   "name": "Latiguillo IDC 2×3 de cable plano, 70 mm",
+   "count": 1,
+   "note": "Uno por cada pareja de vecinos que conectes. Los conectores vecinos quedan a unos 20 mm entre centros. Prueba uno antes de hacer más."
+  },
+  {
+   "name": "Conector macho IDC 2×3 recto, 2,54 mm",
+   "count": 8,
+   "note": "J1 a J4, cuatro por placa."
+  },
+  {
+   "name": "Tira de pines macho de 2,54 mm",
+   "count": 1,
+   "note": "J5, J6 y J7: 9 pines por placa."
+  },
+  {
+   "name": "Tubo termorretráctil fino",
+   "note": "Para las patas del LED y del final de carrera."
+  },
+  {
+   "name": "Estaño para electrónica"
+  }
+ ],
+ "tools": [
+  "Impresora 3D",
+  "Soldador con punta para insertos M2",
+  "Destornillador para M2",
+  "Multímetro",
+  "Pelacables y alicates de corte"
+ ],
+ "inputs": [
+  "0.15 mm <= armazon.holgura <= 0.3 mm",
+  "-0.3 mm <= armazon.apriete <= 0.1 mm",
+  "0.4 mm <= armazon.clic <= 0.7 mm"
+ ],
+ "before": [
+  {
+   "title": "Imprime dos trozos de prueba",
+   "note": "En el laminador, corta el armazón a 35 mm desde el frente y quédate con el trozo delantero.\nImprime dos, con el frente sobre la cama.\nAhí están el clip y la primera zona ajustada.",
+   "do": {
+    "tool": "laptop"
+   }
+  },
+  {
+   "title": "Prueba cómo encajan los trozos",
+   "note": "Desliza la lengua de uno en la ranura del otro, por delante, hasta oír el clic.\nDebe entrar a mano y quedar sin juego.\nSi baila, sube «Apriete de la unión» 0,05 mm. Si entra forzado, bájalo 0,05 mm. Repite antes de imprimir los armazones."
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "armazon.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Imprime los armazones de pie",
+     "note": "Con el frente sobre la cama y la parte trasera hacia arriba.\nEstá pensado para salir sin soportes.\nQuita cualquier rebaba de las ranuras.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "cajon.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Imprime los cajones sobre su base",
+     "note": "Con el suelo del cajón en la cama.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "luz.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Imprime las tiras de luz",
+     "note": "Sobre su cara inferior, la que mira al cajón, en filamento translúcido.\nEstá pensada para salir sin soportes.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "soporte.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Imprime los soportes del interruptor",
+     "note": "Tumbados sobre su cara plana más grande.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Mete los insertos del armazón",
+   "note": "Pon el armazón con la parte trasera hacia arriba.\nCon el soldador a unos 240 °C, hunde un inserto en cada esquina con agujero, hasta que quede a ras.\nDéjalos enfriar. La punta y el inserto queman.",
+   "moves": [
+    {
+     "on": "izq.armazon",
+     "up": "+y"
+    },
+    {
+     "add": "izq.inserto_a",
+     "on": "izq.armazon",
+     "from": "+y",
+     "by": "press",
+     "with": "soldering_iron"
+    },
+    {
+     "add": "izq.inserto_b",
+     "on": "izq.armazon",
+     "from": "+y",
+     "by": "press",
+     "with": "soldering_iron"
+    }
+   ]
+  },
+  {
+   "title": "Mete los insertos del soporte",
+   "note": "Dos insertos, en la cara donde irá el interruptor.\nHúndelos a ras, igual que los otros.",
+   "moves": [
+    {
+     "on": "izq.soporte",
+     "up": "-x"
+    },
+    {
+     "add": "izq.insertos",
+     "on": "izq.soporte",
+     "from": "-x",
+     "by": "press",
+     "with": "soldering_iron"
+    }
+   ]
+  },
+  {
+   "title": "Suelda los cables del interruptor",
+   "note": "Suelda un hilo a COM, la patilla del lado de la bisagra, y otro a NO, la del centro.\nNC, en el otro extremo, se queda libre. Aísla las dos soldaduras.\nCon el multímetro: hay continuidad al pulsar la palanca y no la hay al soltarla."
+  },
+  {
+   "title": "Atornilla el interruptor al soporte",
+   "note": "Dos tornillos M2 × {tornillo.largo as length}, con la palanca hacia el frente del cajón.\nAprieta con suavidad: el cuerpo es de plástico.",
+   "moves": [
+    {
+     "add": "izq.interruptor",
+     "on": "izq.soporte",
+     "from": "-x"
+    },
+    {
+     "add": "izq.tornillos",
+     "on": "izq.interruptor",
+     "from": "-x",
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Pasa el cable del LED",
+   "note": "Por detrás, mete los 4 hilos sueltos en el canal del techo, a la izquierda, y sácalos por el frente.\nEl conector 1×4 se queda en la parte trasera."
+  },
+  {
+   "title": "Suelda y coloca el LED",
+   "note": "La pata larga es el común: va al hilo de +5 V.\nComprueba los otros tres colores con una pila de 3 V y una resistencia de 330 Ω.\nAísla las patas y mete el LED por detrás de la tira de luz, mirando al frente."
+  },
+  {
+   "title": "Encaja la tira de luz",
+   "note": "Empújala desde el frente hasta que los resaltes hagan clic en los costados.\nTira a la vez del cable desde atrás, para que no quede pillado.",
+   "moves": [
+    {
+     "add": "izq.luz",
+     "on": "izq.armazon",
+     "from": "-y",
+     "by": "snap"
+    }
+   ]
+  },
+  {
+   "title": "Prepara la placa",
+   "note": "Suelda J1 a J4, J5, J6 y J7 por la cara de componentes.\nCierra los puentes de dirección con estaño: cada módulo lleva un número distinto, del 1 al 31.\nPrograma el micro por J5."
+  },
+  {
+   "title": "Apoya el soporte en su esquina",
+   "note": "Desde atrás, en la esquina superior con inserto, y con el agujero alineado.\nQueda sujeto cuando atornilles la placa.",
+   "moves": [
+    {
+     "on": "izq.armazon",
+     "up": "+y"
+    },
+    {
+     "add": "izq.soporte",
+     "on": "izq.armazon",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Atornilla la placa",
+   "note": "Componentes hacia atrás y J3 arriba. Visto desde el frente, J1 queda a la derecha y J2 a la izquierda.\nAntes, saca hacia atrás el cable del LED por debajo de la placa y el del interruptor por arriba, sin pillarlos.\nPon los dos tornillos M2 × {tornillo.largo as length} y apriétalos por igual, sin forzar.",
+   "moves": [
+    {
+     "add": "izq.placa",
+     "on": "izq.armazon",
+     "from": "+y"
+    },
+    {
+     "add": [
+      "izq.tornillo",
+      "izq.tornillo_b"
+     ],
+     "on": "izq.placa",
+     "from": "+y",
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Enchufa el LED y el interruptor",
+   "note": "LED en J6, con +5 V en el pin 1, el del pad cuadrado. Después van rojo, verde y azul.\nInterruptor en J7, en cualquier sentido.\nRecoge el cable sobrante detrás de la placa.",
+   "wires": [
+    {
+     "color": [
+      "red",
+      "orange",
+      "green",
+      "blue"
+     ],
+     "d": "1 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "izq.luz",
+      "25 mm",
+      "15.5 mm",
+      "44.3 mm"
+     ],
+     "via": [
+      [
+       "12 mm",
+       "16.2 mm",
+       "46.2 mm"
+      ],
+      [
+       "4.6 mm",
+       "16.4 mm",
+       "46.2 mm"
+      ],
+      [
+       "4.6 mm",
+       "100 mm",
+       "46.2 mm"
+      ],
+      [
+       "4.6 mm",
+       "107 mm",
+       "45 mm"
+      ],
+      [
+       "36 mm",
+       "110 mm",
+       "12 mm"
+      ],
+      [
+       "38 mm",
+       "112 mm",
+       "5.4 mm"
+      ],
+      [
+       "38 mm",
+       "116.5 mm",
+       "5.4 mm"
+      ],
+      [
+       "42.7 mm",
+       "124 mm",
+       "7 mm"
+      ]
+     ],
+     "to": [
+      [
+       "izq.placa",
+       "3.55 mm",
+       "-36.11 mm",
+       "9.2 mm"
+      ],
+      [
+       "izq.placa",
+       "3.55 mm",
+       "-33.57 mm",
+       "9.2 mm"
+      ],
+      [
+       "izq.placa",
+       "3.55 mm",
+       "-31.03 mm",
+       "9.2 mm"
+      ],
+      [
+       "izq.placa",
+       "3.55 mm",
+       "-28.49 mm",
+       "9.2 mm"
+      ]
+     ]
+    },
+    {
+     "color": [
+      "black",
+      "white"
+     ],
+     "d": "1 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      [
+       "izq.interruptor",
+       "1.32 mm",
+       "-3.4 mm",
+       "2.9 mm"
+      ],
+      [
+       "izq.interruptor",
+       "6.4 mm",
+       "-3.4 mm",
+       "2.9 mm"
+      ]
+     ],
+     "to": [
+      [
+       "izq.placa",
+       "7.95 mm",
+       "-2.85 mm",
+       "9.2 mm"
+      ],
+      [
+       "izq.placa",
+       "7.95 mm",
+       "-5.39 mm",
+       "9.2 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Monta igual el segundo módulo",
+   "note": "Repite todos los pasos hasta aquí.\nTodavía sin cajón: con el cajón dentro, el clip no puede doblarse.\nDeja sin cajón también el primer módulo.",
+   "moves": [
+    {
+     "add": "der.inserto_a",
+     "on": "der.armazon",
+     "from": "+y"
+    },
+    {
+     "add": "der.inserto_b",
+     "on": "der.armazon",
+     "from": "+y"
+    },
+    {
+     "add": "der.insertos",
+     "on": "der.soporte",
+     "from": "-x"
+    },
+    {
+     "add": "der.interruptor",
+     "on": "der.soporte",
+     "from": "-x"
+    },
+    {
+     "add": "der.tornillos",
+     "on": "der.interruptor",
+     "from": "-x"
+    },
+    {
+     "add": "der.luz",
+     "on": "der.armazon",
+     "from": "-y"
+    },
+    {
+     "add": "der.soporte",
+     "on": "der.armazon",
+     "from": "+y"
+    },
+    {
+     "add": "der.placa",
+     "on": "der.armazon",
+     "from": "+y"
+    },
+    {
+     "add": [
+      "der.tornillo",
+      "der.tornillo_b"
+     ],
+     "on": "der.placa",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Desliza un módulo en el otro",
+   "note": "Enfrenta la ranura con la lengua del vecino, desde el frente.\nEmpuja hacia atrás hasta el clic, con los dos frentes a ras.\nLos últimos milímetros van más duros, por el clip.\nPara apilar se hace igual, con la lengua de arriba.",
+   "moves": [
+    {
+     "on": "izq.armazon",
+     "up": "+z"
+    },
+    {
+     "add": "der.armazon",
+     "on": "izq.armazon",
+     "from": "-y",
+     "by": "snap"
+    }
+   ]
+  },
+  {
+   "title": "Conecta los dos módulos",
+   "note": "Sin corriente, une por detrás los dos conectores más cercanos entre sí.\nEl cable pasa por la muesca del borde trasero.\nDebe entrar suave: si roza o tira, no lo fuerces.",
+   "wires": [
+    {
+     "color": [
+      "red",
+      "gray",
+      "gray",
+      "gray",
+      "gray",
+      "gray"
+     ],
+     "d": "1.27 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      [
+       "izq.placa",
+       "4.9 mm",
+       "-15.2 mm",
+       "9.5 mm"
+      ],
+      [
+       "izq.placa",
+       "4.9 mm",
+       "-21.5 mm",
+       "9.5 mm"
+      ]
+     ],
+     "to": [
+      [
+       "der.placa",
+       "35.13 mm",
+       "-17 mm",
+       "9.5 mm"
+      ],
+      [
+       "der.placa",
+       "35.13 mm",
+       "-23.3 mm",
+       "9.5 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Mete los cajones",
+   "note": "Apoya el cajón en la guía de abajo y empuja; pasa un pequeño tope al entrar.\nAl cerrarlo debe oírse el interruptor. Con el cajón dentro, el clip queda bloqueado.\nPon la etiqueta, de 32 × 13 mm, desde arriba en su marco.",
+   "moves": [
+    {
+     "add": "izq.cajon",
+     "on": "izq.armazon",
+     "from": "-y"
+    },
+    {
+     "add": "der.cajon",
+     "on": "der.armazon",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Para separar un módulo",
+   "note": "Quita la corriente y desenchufa sus latiguillos.\nSaca su cajón y los de los vecinos de la derecha y de arriba.\nTira del armazón hacia ti: el clip cede y sale deslizando."
+  }
+ ],
+ "flexible": [
+  "izq.luz",
+  "der.luz",
+  "izq.armazon",
+  "der.armazon",
+  "izq.cajon",
+  "der.cajon"
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "title": "Clip al soltar",
+ "format": "4.156",
+ "target": 2,
+ "body": "izq.armazon",
+ "inputs": [
+  "armazon.clic",
+  "armazon.holgura"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d8mns9a2166136261;axis=z;parts=8y6nc,8,4 985g2,1,1 d20jy,2,1 dfn4b,2,2 j9ryo,2,1 qf5gz,8,4 qvlsr,2,1 zautz,2,2;8y6nc:contact=0.1,52.3,7.3,42,43.9,43.9,10.5,45.2,46.9,46.9 0,135,101.9,101.9,107,110,105.1,105.1,110,113 0.1,52.3,7.1,26.6,33.1,42.1,10.3,29.7,36.2,45.3;985g2:contact=0.1,52.3,50.1,52.3 0,135,0,135 0.1,52.3,0.1,52.3;d20jy:contact=0.1,52.3,40.9,47.6 0,135,99.5,113 0.1,52.3,23.5,47.6;dfn4b:contact=0.1,52.3,0.3,50.3,49.7,52.3 0,135,0,0,15,15 0.1,52.3,40.5,40.5,49.7,49.7;j9ryo:contact=0.1,52.3,38.1,43.9 0,135,97.6,108.3 0.1,52.3,25,39.2;qf5gz:contact=0.1,52.3,7,36.6,36.6,41.7,10.8,45.5,46.1,46.1 0,135,101.6,101.6,106.6,106.6,105.4,105.4,116.1,116.1 0.1,52.3,6.8,26.3,32.8,41.8,10.6,30,36.5,45.6;qvlsr:contact=0.1,52.3,6.3,46.3 0,135,110.4,123.6 0.1,52.3,6.3,46.3;zautz:contact=0.1,52.3,0.3,50.3,49.7,52.3 0,135,0,0,52.5,97.5 0.1,52.3,2,2,40,40;zautz:material=PETG;armazon.clic @ armazon.clic:mm1:0.6 @ armazon.clic=0.6;armazon.holgura @ armazon.holgura:mm1:0.2 @ armazon.holgura=0.2;zautz:layout=11000,33.6,50,19.3,21,52.2,135,52.2;985g2:layout=0,0,50,0,0,52.2,135,52.2;#=1naesmk",
+  "touches": "0=0.82;0:zautz=0.82;1=1;1:zautz=1",
+  "strength": "formed=",
+  "answer": "source=d8mns9a2166136261;axis=z;solid=47714886;strength=1080159689;up=[0,0,1];asked=2100583988;seconds=22"
+ },
+ "partBox": [
+  [0.1,0,0.1],
+  [52.3,135,52.3]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,0],
+ "duration": 0,
+ "clamps": [
+  {
+   "name": "Costado del armazón",
+   "faces": [
+    "hueco flat [1,0,0] from [2,0,2] to [2,135,26.5] 0t7z-m3x4-89-9qf7-@e8s9"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Empuje de la lengua",
+   "faces": [
+    "clip_i flat [-1,0,0] from [1.7,3.7,37] to [1.7,4.3,39.6] 0t7z-lpm3-100-@7wqp"
+   ],
+   "force": ["5 N",0,0]
+  }
+ ]
+}

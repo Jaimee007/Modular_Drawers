@@ -1,0 +1,13 @@
+partdown 3
+part "Tornillo M2" {
+  material "304 stainless"
+  color "#b9bdc2"
+  bought
+  param largo = 8 mm in 6..12 mm "Largo"
+  designation "ISO 7045 M2 x {largo:mm}"
+  sketch cabeza_plano on xy { cabeza = circle(d: 3.8 mm) }
+  cabeza = extrude(cabeza_plano, 1.5 mm)
+  sketch vastago_plano on xy { vastago = circle(d: 2 mm) }
+  vastago = extrude(vastago_plano, largo, down: true)
+  frame asiento = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

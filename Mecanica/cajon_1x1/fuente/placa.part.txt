@@ -1,0 +1,46 @@
+partdown 3
+part "Placa del módulo V2" {
+  color "#1f5d43"
+  mass 14 g
+  bought
+  designation "Modular_Drawers V2 40 x 40 x 1.6 mm"
+  // Positions from the board file. x to the right and y up, from the board's top left corner, seen from the parts side
+  sketch pcb_plano on xy { pcb = rect(40 mm, 40 mm, center: [20 mm, -20 mm]) }
+  pcb = extrude(pcb_plano, 1.6 mm)
+  // rough: connector shells 9 tall, solid pins and chips simplified
+  let macho = formula(w, h, x, y, is: rect(w, h, center: [x, y]) - rect(w - 2.4 mm, h - 2.4 mm, center: [x, y]))
+  sketch conectores_plano on pcb.top {
+    j1 = macho(8.9 mm, 15.28 mm, 4.9 mm, -18.34 mm)
+    j2 = macho(8.9 mm, 15.28 mm, 35.13 mm, -20.12 mm)
+    j3 = macho(15.28 mm, 8.9 mm, 20 mm, -4.88 mm)
+    j4 = macho(15.28 mm, 8.9 mm, 24.46 mm, -34.85 mm)
+  }
+  conectores = extrude(conectores_plano, 9 mm)
+  sketch fondo_plano on pcb.top {
+    j1 = rect(7 mm, 13.4 mm, center: [4.9 mm, -18.34 mm])
+    j2 = rect(7 mm, 13.4 mm, center: [35.13 mm, -20.12 mm])
+    j3 = rect(13.4 mm, 7 mm, center: [20 mm, -4.88 mm])
+    j4 = rect(13.4 mm, 7 mm, center: [24.46 mm, -34.85 mm])
+    j5 = rect(2.5 mm, 7.6 mm, center: [26.37 mm, -14.28 mm])
+    j6 = rect(2.5 mm, 10.1 mm, center: [3.55 mm, -32.3 mm])
+    j7 = rect(2.5 mm, 5 mm, center: [7.95 mm, -4.12 mm])
+  }
+  fondos = extrude(fondo_plano, 2.5 mm)
+  let puntos = [[3.63 mm, -15.8 mm], [3.63 mm, -18.34 mm], [3.63 mm, -20.88 mm], [6.17 mm, -15.8 mm], [6.17 mm, -18.34 mm], [6.17 mm, -20.88 mm], [36.4 mm, -17.58 mm], [36.4 mm, -20.12 mm], [36.4 mm, -22.66 mm], [33.86 mm, -17.58 mm], [33.86 mm, -20.12 mm], [33.86 mm, -22.66 mm], [17.47 mm, -3.61 mm], [20.01 mm, -3.61 mm], [22.55 mm, -3.61 mm], [17.47 mm, -6.15 mm], [20.01 mm, -6.15 mm], [22.55 mm, -6.15 mm], [21.92 mm, -33.58 mm], [24.46 mm, -33.58 mm], [27 mm, -33.58 mm], [21.92 mm, -36.12 mm], [24.46 mm, -36.12 mm], [27 mm, -36.12 mm], [26.37 mm, -11.74 mm], [26.37 mm, -14.28 mm], [26.37 mm, -16.82 mm], [3.55 mm, -28.49 mm], [3.55 mm, -31.03 mm], [3.55 mm, -33.57 mm], [3.55 mm, -36.11 mm], [7.95 mm, -5.39 mm], [7.95 mm, -2.85 mm]]
+  sketch pines_plano on xy(-2.6 mm) { pines = repeat(rect(0.64 mm, 0.64 mm), at: puntos) }
+  pines = extrude(pines_plano, 11.6 mm)
+  sketch chips_plano on pcb.top {
+    micro = rect(4.4 mm, 6.5 mm, center: [20.33 mm, -20.25 mm])
+    regulador = rect(1.6 mm, 2.9 mm, center: [37.66 mm, -32.06 mm])
+    q1 = rect(1.3 mm, 2.9 mm, center: [11.14 mm, -36.63 mm])
+    q2 = rect(1.3 mm, 2.9 mm, center: [11.14 mm, -32.2 mm])
+    q3 = rect(1.3 mm, 2.9 mm, center: [11.3 mm, -27.65 mm])
+  }
+  chips = extrude(chips_plano, 1.1 mm)
+  taladros = hole(pcb.top, at: [[2.65 mm, -2.58 mm], [37.35 mm, -37.53 mm]], d: 2.2 mm)
+  color conectores "#2a2a2c"
+  color fondos "#2a2a2c"
+  color chips "#2a2a2c"
+  color pines "#d9b45a"
+  frame asiento = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

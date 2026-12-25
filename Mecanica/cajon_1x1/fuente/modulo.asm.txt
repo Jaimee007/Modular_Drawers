@@ -1,0 +1,27 @@
+partdown 3
+assembly "Módulo 1×1" {
+  param abierto = 0 mm in 0..84 mm "Cajón abierto"
+  use armazon = part("armazon.part")
+  use cajon = part("cajon.part")
+  use luz = part("luz.part")
+  use soporte = part("soporte.part")
+  use placa = part("placa.part")
+  use interruptor = part("interruptor.part")
+  use tornillo = part("tornillo.part")
+  use tornillo_b = part("tornillo.part")
+  use tornillos = part("tornillo.part", copies: 2)
+  use inserto_a = part("inserto.part")
+  use inserto_b = part("inserto.part")
+  use insertos = part("inserto.part", copies: 2)
+  joint cajon_abre = prismatic(armazon.carril, cajon.guia_eje, same_way: true, limit: 0..84 mm, at: abierto)
+  joint une_luz = fixed(armazon.origen, luz.origen, same_way: true)
+  joint une_soporte = fixed(armazon.origen, soporte.origen, same_way: true)
+  joint une_placa = fixed(armazon.placa, placa.asiento, same_way: true)
+  joint une_interruptor = fixed(soporte.interruptor, interruptor.base, same_way: true)
+  joint une_a = fixed(armazon.tornillo_a, tornillo.asiento, same_way: true)
+  joint une_b = fixed(armazon.tornillo_b, tornillo_b.asiento, same_way: true)
+  joint une_i = fixed(soporte.tornillos, tornillos.asiento, same_way: true, offset_a: place(origin: [0, 0, 5.8 mm], z: [0, 0, 1]))
+  joint une_ia = fixed(armazon.seat_a, inserto_a.boca, same_way: true)
+  joint une_ib = fixed(armazon.seat_b, inserto_b.boca, same_way: true)
+  joint une_ii = fixed(soporte.tornillos, insertos.boca, same_way: true)
+}
