@@ -149,9 +149,12 @@ part "Armazón 1×1" {
   entrada_d = cut(entrada_d_plano, depth: 14 mm)
 
   // Pasos de cable hacia los cuatro vecinos, en el borde trasero
-  sketch paso_lados_plano on yz(60 mm) { paso = rect(16 mm, 17.5 mm, center: [fondo - 7 mm, 17.25 mm], corner: 1.5 mm) }
+  // why: they cut into the last 15 of the dovetails so the ribbon cable crosses straight; the tight zones end before them
+  let paso_ancho = 25 mm
+  let paso_centro = 21 mm
+  sketch paso_lados_plano on yz(60 mm) { paso = rect(16 mm, paso_ancho, center: [fondo - 7 mm, paso_centro], corner: 1.5 mm) }
   paso_lados = cut(paso_lados_plano)
-  sketch paso_alto_plano on xy(60 mm) { paso = rect(17.5 mm, 16 mm, center: [17.25 mm, fondo - 7 mm], corner: 1.5 mm) }
+  sketch paso_alto_plano on xy(60 mm) { paso = rect(paso_ancho, 16 mm, center: [paso_centro, fondo - 7 mm], corner: 1.5 mm) }
   paso_alto = cut(paso_alto_plano)
 
   // Esquina donde se atornilla el soporte del interruptor y la placa

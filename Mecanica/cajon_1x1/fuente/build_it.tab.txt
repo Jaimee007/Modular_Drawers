@@ -516,7 +516,7 @@
   },
   {
    "title": "Conecta los dos módulos",
-   "note": "Sin corriente, une por detrás los dos conectores más cercanos entre sí.\nEl cable pasa por la muesca del borde trasero.\nDebe entrar suave: si roza o tira, no lo fuerces.",
+   "note": "Sin corriente, une por detrás los dos conectores más cercanos entre sí.\nEl cable cruza de frente por la muesca del borde trasero, dando medio giro.\nComprueba antes que el hilo rojo va al pin 1 en los dos extremos.\nDebe entrar suave: si roza o tira, no lo fuerces.",
    "wires": [
     {
      "color": [

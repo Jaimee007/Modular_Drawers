@@ -1,6 +1,6 @@
 # Diseño mecánico: armazón y cajón 1×1
 
-Versión 1.1 · 26 de diciembre de 2026 · **Sin imprimir ni probar**
+Versión 1.2 · 26 de diciembre de 2026 · **Sin imprimir ni probar**
 
 > **Alcance.** Medidas, unión entre módulos, impresión y puntos pendientes de las piezas 3D. Los archivos están en [`Mecanica/cajon_1x1/`](../Mecanica/cajon_1x1/). El modelo interactivo, con la demostración y los pasos de montaje, está en <https://claude.ai/artifact/WQjw7T1dooidhn3Hcb5AZd> (privado del autor).
 
@@ -25,6 +25,8 @@ Objetivo: que encajen entre sí, no se muevan y se suelten con facilidad.
 - **Colas de milano** en las cuatro caras: lengüetas a la derecha y arriba, ranuras a la izquierda y abajo. El módulo se desliza desde el frente.
 - **Dos zonas ajustadas** por lengüeta, que solo aprietan en la posición final y deberían quitar el juego.
 - **Clip** que encaja al final del recorrido. Con el cajón metido, el clip no debería poder doblarse.
+
+**Pasos de cable.** En los últimos 15 mm del fondo, cada cara tiene una muesca de 25 mm (de 8,5 a 33,5 mm desde la esquina), abierta por detrás. Ahí se corta parte de la cola de milano, pero las zonas ajustadas acaban antes. El cable plano cruza de frente a los lados; entre módulos de arriba y abajo va algo inclinado, porque J3 y J4 están desplazados 4,5 mm.
 
 **Para encajar un módulo**, el cajón tiene que estar fuera. **Para soltarlo:** desenchufa sus cables, saca su cajón y los de los vecinos de la derecha y de arriba, y tira del módulo hacia delante.
 
@@ -95,7 +97,9 @@ El plástico engorda algo al imprimir, así que la holgura real será menor. Usa
 
 - 4 tornillos **M2×8** y 4 insertos M2. Los M2×6 de `bom_5_cajones.md` son cortos para el final de carrera, que mide 5,8 mm de grueso.
 - Cable del LED de **250 mm**: el recorrido hasta J6 es de unos 210 mm.
-- Latiguillos de **70 mm**: los conectores vecinos quedan a unos 20 mm entre centros, pero el recorrido dibujado mide unos 61 mm. Prueba uno antes de hacer más.
+- Latiguillos de **70 mm**: los conectores vecinos quedan a unos 20 mm entre centros y el recorrido dibujado mide unos 45 mm. Puede que baste con menos: prueba uno antes de hacer más.
+
+> ⚠️ **El latiguillo lleva medio giro.** Los conectores de dos placas vecinas quedan girados 180° entre sí. El hilo rojo va al pin 1 en los **dos** extremos. Un cable plano montado sin ese medio giro uniría el pin 1 (GND) con el pin 6 (+5 V): un cortocircuito. Compruébalo con el multímetro antes de enchufarlo.
 
 ## 5. Qué se ha comprobado (solo por cálculo)
 
@@ -105,9 +109,10 @@ El plástico engorda algo al imprimir, así que la holgura real será menor. Usa
 | Abrir el cajón de 0 a 84 mm | Sin choques, salvo el tope de cierre, que debe rozar |
 | Bajar el frente por sus ranuras | Libre hasta el clic; los resaltes aprietan unos 0,3 mm |
 | Deslizar y encajar un módulo (simulado) | Entra hasta el final, con un pico aproximado de 19 N |
-| Clip con 5 N de empuje | Margen 2,29 (mínimo exigido, 2) |
+| Paso del cable plano, recto entre conectores | Sin tocar paredes, con 0,5 mm de sobra por lado |
+| Clip con 5 N de empuje | Margen 2,35 (mínimo exigido, 2) |
 | Clip con 8 N de empuje | Margen 1,43: **no llegaba** al mínimo de 1,5. Se bajó la carga porque 8 N lo doblaba 1,52 mm, el doble de lo necesario |
-| Clip mal impreso | Podría romperse hacia 0,77 veces la carga de prueba de 5 N |
+| Clip mal impreso | Podría romperse hacia 0,8 veces la carga de prueba de 5 N |
 | Movimiento completo | **Marca contacto** entre armazones y con el cajón. Se atribuye al clip y al tope del cajón, que deben rozar; sin confirmar |
 
 Sin comprobar: el brillo a través del frente, la fuerza del clic del frente, la fuerza que aguanta el clip al tirar del módulo, el bloqueo del clip por el cajón y el desgaste con el uso.
