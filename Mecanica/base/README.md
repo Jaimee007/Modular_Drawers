@@ -2,7 +2,7 @@
 
 Versión 0.2 · 27 de diciembre de 2026 · **Sin imprimir. Antes de imprimir, medir la placa y el adaptador USB-C.**
 
-Mide por fuera lo mismo que un módulo 1×1 (50 × 50 × 135 mm). Delante lleva un cajón corto; detrás, la placa perforada en horizontal. Va en una esquina de la fila de abajo. Sustituye a la propuesta 2×1. Modelo editable: <https://claude.ai/artifact/HKSRLnvLZ5cxDw1wkDudzU> (privado del autor).
+Mide por fuera lo mismo que un módulo 1×1 (50 × 50 × 135 mm). Delante lleva un cajón corto; detrás, la placa perforada en horizontal. Va en la esquina inferior izquierda. Sustituye a la propuesta 2×1. Modelo editable: <https://claude.ai/artifact/HKSRLnvLZ5cxDw1wkDudzU> (privado del autor).
 
 | Pieza | Archivo |
 |---|---|
@@ -58,5 +58,5 @@ El archivo no trae los valores de las resistencias.
 ## Pendiente
 
 1. Medir la placa, sus taladros y el adaptador USB-C.
-2. Esquina: la carcasa sirve para las dos. A la izquierda, J2 va al vecino derecho; a la derecha, J1 va al vecino izquierdo y J2 hacia arriba.
+2. En el programa del controlador: GPIO1 (J1) = arriba, GPIO0 (J2) = derecha.
 3. Al aprobarla, actualizar `docs/05_montaje_base.md` y `docs/09_diseno_mecanico.md`.
