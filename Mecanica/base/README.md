@@ -1,6 +1,6 @@
 # Módulo base
 
-Versión 0.3 · 27 de diciembre de 2026 · **Sin imprimir. Antes de imprimir, medir la placa y el adaptador USB-C.**
+Versión 0.4 · 27 de diciembre de 2026 · **Sin imprimir. Antes de imprimir, medir la placa y el adaptador USB-C.**
 
 Mide por fuera lo mismo que un módulo 1×1 (50 × 50 × 135 mm). Delante lleva un cajón corto; detrás, la placa perforada en horizontal, con el USB-C debajo para dejar libre el paso de los cables entre módulos. Va en la esquina inferior izquierda. Sustituye a la propuesta 2×1. Modelo editable: <https://claude.ai/artifact/HKSRLnvLZ5cxDw1wkDudzU> (privado del autor).
 
@@ -10,7 +10,7 @@ Mide por fuera lo mismo que un módulo 1×1 (50 × 50 × 135 mm). Delante lleva 
 | Cajón corto, ≈ 39,6 × 67 × 36 mm por dentro (el normal tiene 96 de fondo) | `stl/cajon_corto.stl` |
 | Carro de la placa y del USB-C, sale por detrás | `stl/carro.stl` |
 | Soporte del final de carrera | `stl/soporte.stl` |
-| Frente y tira de luz | Los de `../cajon_1x1/stl/`, sin cambios |
+| Frente, tirador luminoso y tira de luz | Los mismos del cajón normal: `Mecanica/cajon_1x1/stl/` en la rama `claude/project-thread-8jqhdp`, commit `098eae6` o posterior. En esta rama el frente es el antiguo, con marco de etiqueta: no usarlo |
 
 ## Medidas supuestas
 
