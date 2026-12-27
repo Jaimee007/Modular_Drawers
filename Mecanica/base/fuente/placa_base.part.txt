@@ -1,0 +1,19 @@
+partdown 3
+part "Placa perforada 60 x 40" {
+  color "#1f5d43"
+  mass 18 g
+  bought
+  designation "Placa perforada de doble cara, 60 x 40 mm, 20 x 14 agujeros"
+  // Positions from the owner's perfboard layout (20 x 14 holes). x to the right, y to the back
+  sketch pcb_plano on xy { pcb = rect(40 mm, 60 mm, center: [20 mm, 30 mm], corner: 2 mm) - repeat(circle(d: 2.2 mm), at: [[2.4 mm, 2.4 mm], [37.6 mm, 2.4 mm], [2.4 mm, 57.6 mm], [37.6 mm, 57.6 mm]]) }
+  pcb = extrude(pcb_plano, 1.6 mm)
+  // rough: solder joints and wires under the board, 2.5 deep
+  sketch soldadura_plano on xy { soldadura = rect(32 mm, 46 mm, center: [20 mm, 30 mm]) }
+  soldadura = extrude(soldadura_plano, 2.5 mm, down: true)
+  frame asiento = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame tornillos = place(origin: [0, 0, 1.6 mm], z: [0, 0, 1])
+  frame ta = place(origin: [2.4 mm, 2.4 mm, 1.6 mm], z: [0, 0, 1])
+  frame tb = place(origin: [37.6 mm, 2.4 mm, 1.6 mm], z: [0, 0, 1])
+  frame tc = place(origin: [2.4 mm, 57.6 mm, 1.6 mm], z: [0, 0, 1])
+  frame td = place(origin: [37.6 mm, 57.6 mm, 1.6 mm], z: [0, 0, 1])
+}

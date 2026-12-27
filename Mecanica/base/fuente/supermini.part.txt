@@ -1,0 +1,17 @@
+partdown 3
+part "ESP32-C3 SuperMini" {
+  color "#22335c"
+  mass 6 g
+  bought
+  designation "ESP32-C3 SuperMini con dos zocalos de 8 pines"
+  // Positions from the owner's perfboard layout (20 x 14 holes). x to the right, y to the back
+  sketch zocalo_plano on xy(1.6 mm) { zocalos = repeat(rect(20.4 mm, 2.5 mm), at: [[12.38 mm, 41.43 mm], [12.38 mm, 26.19 mm]]) }
+  zocalos = extrude(zocalo_plano, 11 mm)
+  sketch mini_plano on xy(12.6 mm) { mini = rect(22.5 mm, 18 mm, center: [12.38 mm, 33.81 mm]) }
+  mini = extrude(mini_plano, 1.2 mm)
+  sketch usb_plano on mini.top { usb = rect(7.4 mm, 9 mm, center: [3.83 mm, 33.81 mm]) }
+  usb = extrude(usb_plano, 3.2 mm)
+  sketch chip_plano on mini.top { chip = rect(5 mm, 5 mm, center: [14.38 mm, 33.81 mm]) }
+  chip = extrude(chip_plano, 0.9 mm)
+  frame asiento = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

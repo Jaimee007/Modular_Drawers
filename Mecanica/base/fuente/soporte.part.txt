@@ -8,7 +8,7 @@ part "Soporte del interruptor" {
   use armazon = part("armazon_base.part")
   param inserto_d = 3.2 mm in 2.8..3.6 mm "Agujero del inserto M2"
   // why: the lever sits 7.5 above its base with the drawer shut, below the 8.0 worst-case switching point
-  param base_y = 105 mm in 103..108 mm "Posición del interruptor"
+  param base_y = 76.5 mm in 74..80 mm "Posición del interruptor"
 
   let y0 = armazon.asiento
 

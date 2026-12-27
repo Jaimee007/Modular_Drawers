@@ -1,12 +1,13 @@
 partdown 3
-part "Armazón base 2×1" {
+part "Armazón de la base" {
   material "PETG"
   color "#e6e1d6"
   made by print(walls: 4, infill: 25)
   or made by print(process: "SLS"), material "PA12"
 
   param fondo = 135 mm in 130..150 mm "Fondo total"
-  param zona_trasera = 25 mm in 20..40 mm "Zona trasera"
+  // why: 60 of board, plus the switch and its bracket over the front of it
+  param zona_trasera = 53.5 mm in 45..60 mm "Zona de la placa"
   // why: filament swells about 0.05 a face, so -0.1 a side prints as touching; raise it if the frames wobble, lower it if they stick
   param apriete = -0.1 mm in -0.3..0.1 mm "Apriete de la unión"
   param holgura = 0.2 mm in 0.15..0.3 mm "Holgura al deslizar"
@@ -15,8 +16,6 @@ part "Armazón base 2×1" {
 
   let u = 50 mm
   let pos = 35 mm
-  // Ancho total: dos celdas de la retícula
-  let w = 2 * u
   let lado = u - 0.2 mm
   let asiento = fondo - zona_trasera
   // why: tip and floor never touch, so a tight print pulls the frames together instead of jamming
@@ -25,38 +24,29 @@ part "Armazón base 2×1" {
   let ancho = formula(x, g, is: 4 mm + 0.6 * x + 1.166 * g)
 
   // Cuerpo exterior, 0,2 menor que la retícula para que las caras no rocen
-  sketch contorno on xz { caja = rect(w - 0.2 mm, lado, center: [w / 2, u / 2], corner: 1 mm) }
+  sketch contorno on xz { caja = rect(lado, lado, center: [u / 2, u / 2], corner: 1 mm) }
   cuerpo = extrude(contorno, fondo, down: true)
 
   // Quita la rebaba de la primera capa
   bisel_frontal = chamfer(edges(cuerpo.front, cuerpo.sides), 0.4 mm)
 
-  // Dos huecos: a la izquierda el cajón de siempre, a la derecha la bandeja de la placa
-  // why: the divider is 2 thick and leaves the left bay exactly like a 1x1 module, so its drawer, front and light strip fit unchanged
-  sketch hueco_plano on xz {
-    cajon = rect(46 mm, 46 mm, center: [u / 2, u / 2])
-    electronica = rect(48 mm, 46 mm, center: [74 mm, u / 2])
-  }
+  // Hueco del cajón, abierto por delante y por detrás
+  sketch hueco_plano on xz { hueco = rect(46 mm, 46 mm, center: [u / 2, u / 2]) }
   hueco = cut(hueco_plano)
-  // El tabique acaba antes del fondo, para que los cables crucen de un lado a otro
-  sketch tabique_plano on xz(-asiento) { tabique = rect(4 mm, 46 mm, center: [49 mm, u / 2]) }
-  tabique = cut(tabique_plano, depth: zona_trasera + 1 mm)
 
   // Costillas que dan espesor a las dos ranuras; la de abajo guía el cajón
   sketch costillas_plano on xz {
     izquierda = polygon([[1 mm, 26.5 mm], [4.5 mm, 26.5 mm], [4.5 mm, 43.5 mm], [1 mm, 43.5 mm]])
     abajo = polygon([[26.5 mm, 1 mm], [43.5 mm, 1 mm], [43.5 mm, 4.5 mm], [26.5 mm, 4.5 mm]])
-    abajo_b = polygon([[76.5 mm, 1 mm], [93.5 mm, 1 mm], [93.5 mm, 4.5 mm], [76.5 mm, 4.5 mm]])
   }
   costillas = extrude(costillas_plano, fondo, down: true)
 
   // Colas de milano a la derecha y arriba
-  let lengua_d = formula(g, is: polygon([[w - 1 mm, pos - ancho(-1 mm, g)], [w + tl, pos - ancho(tl, g)], [w + tl, pos + ancho(tl, g)], [w - 1 mm, pos + ancho(-1 mm, g)]]))
+  let lengua_d = formula(g, is: polygon([[u - 1 mm, pos - ancho(-1 mm, g)], [u + tl, pos - ancho(tl, g)], [u + tl, pos + ancho(tl, g)], [u - 1 mm, pos + ancho(-1 mm, g)]]))
   let lengua_a = formula(g, is: polygon([[pos - ancho(-1 mm, g), u - 1 mm], [pos - ancho(tl, g), u + tl], [pos + ancho(tl, g), u + tl], [pos + ancho(-1 mm, g), u - 1 mm]]))
   sketch lenguas_plano on xz {
     derecha = lengua_d(-holgura)
     arriba = lengua_a(-holgura)
-    arriba_b = move(lengua_a(-holgura), by: [u, 0])
   }
   lenguas = extrude(lenguas_plano, fondo, down: true)
 
@@ -76,12 +66,8 @@ part "Armazón base 2×1" {
   apoyo_a = extrude(ld_a2, 6 mm, down: true)
   baja_a = loft([ld_a3, ld_a4])
 
-  // La lengua de arriba se repite en la segunda celda
-  apoyo_a_b = repeat(sube_a + apoyo_a + baja_a, count: 2, by: [u, 0, 0])
-
   // La misma zona ajustada al fondo
   apoyos_l_fondo = repeat(sube_d + apoyo_d + baja_d + sube_a + apoyo_a + baja_a, count: 2, by: [0, 84 mm, 0])
-  apoyos_l_fondo_b = repeat(sube_a + apoyo_a + baja_a, at: [[0, 0, 0], [u, 84 mm, 0]])
 
   // Ranuras a la izquierda y abajo, abiertas en los dos extremos
   let ranura_i = formula(g, is: polygon([[-1 mm, pos - ancho(-1 mm, g)], [tr, pos - ancho(tr, g)], [tr, pos + ancho(tr, g)], [-1 mm, pos + ancho(-1 mm, g)]]))
@@ -89,25 +75,21 @@ part "Armazón base 2×1" {
   sketch ranura_justa_plano on xz(1 mm) {
     izquierda = ranura_i(-apriete / 2)
     abajo = ranura_b(-apriete / 2)
-    abajo_b = move(ranura_b(-apriete / 2), by: [u, 0])
   }
   ranura_justa = cut(ranura_justa_plano)
   sketch r0 on xz {
     izquierda = ranura_i(holgura)
     abajo = ranura_b(holgura)
-    abajo_b = move(ranura_b(holgura), by: [u, 0])
   }
   ranura_delante = cut(r0, depth: 16 mm)
   sketch r1 on xz(-32 mm) {
     izquierda = ranura_i(holgura)
     abajo = ranura_b(holgura)
-    abajo_b = move(ranura_b(holgura), by: [u, 0])
   }
   ranura_centro = cut(r1, depth: 68 mm)
   sketch r2 on xz(-116 mm) {
     izquierda = ranura_i(holgura)
     abajo = ranura_b(holgura)
-    abajo_b = move(ranura_b(holgura), by: [u, 0])
   }
   ranura_fondo = cut(r2, depth: fondo - 116 mm)
 
@@ -125,7 +107,6 @@ part "Armazón base 2×1" {
   entra_b = cut(loft: [rn_b1, rn_b2])
   sale_b = cut(loft: [rn_b3, rn_b4])
   rampas_fondo = repeat(entra_i + sale_i + entra_b + sale_b, count: 2, by: [0, 84 mm, 0])
-  rampas_b = repeat(entra_b + sale_b, at: [[0, 0, 0], [u, 0, 0], [u, 84 mm, 0]])
 
   // Rebaja que deja fina la lengüeta del clip izquierdo
   sketch clip_i_fino on yz(3.2 mm) { zona = rect(9.6 mm, 11.3 mm, center: [3.8 mm, 35.05 mm]) }
@@ -146,17 +127,13 @@ part "Armazón base 2×1" {
   clip_b_libre = cut(clip_b_corte, depth: 6 mm)
   sketch clip_b_resalte on yz(37 mm) { resalte = polygon([[3.7 mm - 3.4 mm + cresta, 3.4 mm], [3.7 mm, cresta], [4.3 mm, cresta], [4.3 mm + 3.4 mm - cresta, 3.4 mm]]) }
   clip_b = extrude(clip_b_resalte, 2.6 mm)
-  // Y otra vez en la segunda celda
-  clip_b2_hueco = repeat(clip_b_rebaje + clip_b_libre, count: 2, by: [u, 0, 0])
-  clip_b2 = repeat(clip_b, count: 2, by: [u, 0, 0])
 
   // Muescas de las lenguas donde entra el clip
   let mx = tl - clic - 0.15 mm
-  sketch muesca_d_plano on xy(41.5 mm) { muesca = polygon([[w + mx, 3.85 mm], [w + mx, 4.15 mm], [w + 3 mm, 4.15 mm + 3 mm - mx], [w + 3 mm, 3.85 mm - 3 mm + mx]]) }
+  sketch muesca_d_plano on xy(41.5 mm) { muesca = polygon([[u + mx, 3.85 mm], [u + mx, 4.15 mm], [u + 3 mm, 4.15 mm + 3 mm - mx], [u + 3 mm, 3.85 mm - 3 mm + mx]]) }
   muesca_d = cut(muesca_d_plano, depth: 10 mm)
   sketch muesca_a_plano on yz(41.5 mm) { muesca = polygon([[3.85 mm, u + mx], [4.15 mm, u + mx], [4.15 mm + 3 mm - mx, u + 3 mm], [3.85 mm - 3 mm + mx, u + 3 mm]]) }
   muesca_a = cut(muesca_a_plano, depth: 10 mm)
-  muesca_a2 = repeat(muesca_a, count: 2, by: [u, 0, 0])
 
   // Bisel en las dos puntas de cada lengua para que entre sola
   let punta = [[-1 mm, u + 1 mm], [0, u + 1.3 mm], [1.3 mm, u + 2.6 mm], [1.3 mm, u + 3 mm], [-1 mm, u + 3 mm]]
@@ -166,10 +143,9 @@ part "Armazón base 2×1" {
     detras = polygon(cola)
   }
   entrada_a = cut(entrada_a_plano, depth: 14 mm)
-  entrada_a2 = repeat(entrada_a, count: 2, by: [u, 0, 0])
   sketch entrada_d_plano on xy(42 mm) {
-    delante = polygon([[w + 1 mm, -1 mm], [w + 1.3 mm, 0], [w + 2.6 mm, 1.3 mm], [w + 3 mm, 1.3 mm], [w + 3 mm, -1 mm]])
-    detras = polygon([[w + 1 mm, fondo + 1 mm], [w + 1.3 mm, fondo], [w + 2.6 mm, fondo - 1.3 mm], [w + 3 mm, fondo - 1.3 mm], [w + 3 mm, fondo + 1 mm]])
+    delante = polygon([[u + 1 mm, -1 mm], [u + 1.3 mm, 0], [u + 2.6 mm, 1.3 mm], [u + 3 mm, 1.3 mm], [u + 3 mm, -1 mm]])
+    detras = polygon([[u + 1 mm, fondo + 1 mm], [u + 1.3 mm, fondo], [u + 2.6 mm, fondo - 1.3 mm], [u + 3 mm, fondo - 1.3 mm], [u + 3 mm, fondo + 1 mm]])
   }
   entrada_d = cut(entrada_d_plano, depth: 14 mm)
 
@@ -177,29 +153,62 @@ part "Armazón base 2×1" {
   // why: they cut into the last 15 of the dovetails so the ribbon cable crosses straight; the tight zones end before them
   let paso_ancho = 25 mm
   let paso_centro = 21 mm
-  sketch paso_lados_plano on yz(w + 10 mm) { paso = rect(16 mm, paso_ancho, center: [fondo - 7 mm, paso_centro], corner: 1.5 mm) }
+  sketch paso_lados_plano on yz(60 mm) { paso = rect(16 mm, paso_ancho, center: [fondo - 7 mm, paso_centro], corner: 1.5 mm) }
   paso_lados = cut(paso_lados_plano)
-  sketch paso_alto_plano on xy(60 mm) {
-    paso = rect(paso_ancho, 16 mm, center: [paso_centro, fondo - 7 mm], corner: 1.5 mm)
-    paso_b = rect(paso_ancho, 16 mm, center: [u + paso_centro, fondo - 7 mm], corner: 1.5 mm)
-  }
-  paso_alto = cut(paso_alto_plano)
+  sketch paso_alto_plano on xy(60 mm) { paso = rect(12.5 mm, 16 mm, center: [14.75 mm, fondo - 7 mm], corner: 1.5 mm) }
+  // why: the base stands on the bottom row, so only the roof is open, and just beside the USB-C holder
+  paso_alto = cut(paso_alto_plano, depth: 20 mm)
 
-  // Esquina donde se atornilla el soporte del interruptor
+  // Esquina donde se atornilla el soporte del interruptor y la placa
   sketch taco_a_base on xz(-asiento) { taco = rect(8.1 mm, 8.3 mm, center: [44.95 mm, 44.85 mm]) }
   sketch taco_a_medio on xz(-asiento + 5 mm) { taco = rect(8.1 mm, 8.3 mm, center: [44.95 mm, 44.85 mm]) }
   sketch taco_a_punta on xz(-asiento + 12.5 mm) { taco = rect(1.2 mm, 1.2 mm, center: [48.4 mm, 48.4 mm]) }
   taco_a = extrude(taco_a_base, 5 mm)
   taco_a_cuna = loft([taco_a_medio, taco_a_punta])
 
-  // Agujero para el inserto roscado M2
+  // Bloque donde se atornilla el carro de la placa
+  let y_bloque = fondo - 4 mm
+  sketch bloque_c_base on xz(-y_bloque) { bloque = rect(7 mm, 7.4 mm, center: [17.5 mm, 5.1 mm]) }
+  sketch bloque_c_medio on xz(-y_bloque + 6 mm) { bloque = rect(7 mm, 7.4 mm, center: [17.5 mm, 5.1 mm]) }
+  sketch bloque_c_punta on xz(-y_bloque + 14 mm) { bloque = rect(7 mm, 0.6 mm, center: [17.5 mm, 1.7 mm]) }
+  bloque_c = extrude(bloque_c_base, 6 mm)
+  bloque_c_cuna = loft([bloque_c_medio, bloque_c_punta])
+
+  // Dos bloques en el techo para el soporte del USB-C
+  let usb_xa = 25.5 mm
+  let usb_xb = 37.5 mm
+  sketch bloque_u_base on xz(-y_bloque) {
+    izquierdo = rect(7 mm, 6.8 mm, center: [usb_xa, 45.2 mm])
+    derecho = rect(6.6 mm, 6.8 mm, center: [usb_xb, 45.2 mm])
+  }
+  bloque_u = extrude(bloque_u_base, 6 mm)
+  sketch bloque_ua_medio on xz(-y_bloque + 6 mm) { bloque = rect(7 mm, 6.8 mm, center: [usb_xa, 45.2 mm]) }
+  sketch bloque_ua_punta on xz(-y_bloque + 13 mm) { bloque = rect(7 mm, 0.6 mm, center: [usb_xa, 48.3 mm]) }
+  bloque_ua_cuna = loft([bloque_ua_medio, bloque_ua_punta])
+  sketch bloque_ub_medio on xz(-y_bloque + 6 mm) { bloque = rect(6.6 mm, 6.8 mm, center: [usb_xb, 45.2 mm]) }
+  sketch bloque_ub_punta on xz(-y_bloque + 13 mm) { bloque = rect(6.6 mm, 0.6 mm, center: [usb_xb, 48.3 mm]) }
+  bloque_ub_cuna = loft([bloque_ub_medio, bloque_ub_punta])
+
+  // Uñas en los costados: el suelo del carro se mete debajo y no se levanta
+  sketch una_plano on xy(4.4 mm) {
+    izquierda = polygon([[1 mm, 74.5 mm], [2 mm, 74.5 mm], [3.6 mm, 76.5 mm], [3.6 mm, 96 mm], [1 mm, 96 mm]])
+    derecha = polygon([[49 mm, 74.5 mm], [48 mm, 74.5 mm], [46.4 mm, 76.5 mm], [46.4 mm, 96 mm], [49 mm, 96 mm]])
+  }
+  unas = extrude(una_plano, 1.8 mm)
+
+  frame seat_c = place(origin: [17.5 mm, y_bloque, 5.4 mm], z: [0, 1, 0])
+  frame seat_ua = place(origin: [usb_xa, y_bloque, 45 mm], z: [0, 1, 0])
+  frame seat_ub = place(origin: [usb_xb, y_bloque, 45 mm], z: [0, 1, 0])
+  inserto_c = hole(seat_c, at: [0, 0], d: inserto_d, depth: 5 mm)
+  inserto_ua = hole(seat_ua, at: [0, 0], d: inserto_d, depth: 5 mm)
+  inserto_ub = hole(seat_ub, at: [0, 0], d: inserto_d, depth: 5 mm)
+  // Agujeros para los insertos roscados M2
   frame seat_a = place(origin: [43.6 mm, asiento, 43.67 mm], z: [0, 1, 0])
   inserto_a = hole(seat_a, at: [0, 0], d: inserto_d, depth: 4.5 mm)
 
   // Tope suave del cajón: lo mantiene cerrado y avisa antes de que se salga
   sketch tope_plano on yz(14 mm) { tope = polygon([[5.3 mm, 1.7 mm], [6 mm, 2.4 mm], [7.5 mm, 2.4 mm], [8.2 mm, 1.7 mm]]) }
   tope = extrude(tope_plano, 5 mm)
-  tope_b = repeat(tope, count: 2, by: [u, 0, 0])
 
   // Canal para llevar los cables del LED hasta la placa
   sketch canal_plano on xz(-17 mm) { canal = polygon([[7 mm, 48.5 mm], [7 mm, 44.6 mm], [4.6 mm, 44.6 mm], [4.6 mm, 43.4 mm], [8.2 mm, 43.4 mm], [8.2 mm, 48.5 mm]]) }
@@ -220,8 +229,11 @@ part "Armazón base 2×1" {
   frame print_bed = place(cuerpo.front, at: [0, 0])
   frame origen = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame carril = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
-  frame electronica = place(origin: [u, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
-  frame derecha = place(origin: [w, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame tornillo_c = place(origin: [17.5 mm, y_bloque + 2.5 mm, 5.4 mm], z: [0, 1, 0])
+  frame tornillo_ua = place(origin: [usb_xa, y_bloque + 2.5 mm, 45 mm], z: [0, 1, 0])
+  frame tornillo_ub = place(origin: [usb_xb, y_bloque + 2.5 mm, 45 mm], z: [0, 1, 0])
+  frame carro = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame derecha = place(origin: [u, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
   frame arriba = place(origin: [0, 0, u], z: [0, -1, 0], x: [1, 0, 0])
   frame tornillo_a = place(origin: [43.6 mm, asiento + 3 mm, 43.67 mm], z: [0, 1, 0])
 

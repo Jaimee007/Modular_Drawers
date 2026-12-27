@@ -1,0 +1,54 @@
+partdown 3
+part "Carro de la placa" {
+  material "PETG"
+  color "#8d9791"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: 60 x 40 with holes 2.4 in from the corners comes from the layout drawing; measure the real board before printing
+  param placa_largo = 60 mm in 56..62 mm "Largo de la placa perforada"
+  param placa_ancho = 40 mm in 36..41 mm "Ancho de la placa perforada"
+  param taladro_borde = 2.4 mm in 1.5..4 mm "Del borde al centro del taladro"
+  param inserto_d = 3.2 mm in 2.8..3.6 mm "Agujero del inserto M2"
+
+  let z0 = 2.2 mm
+  let z_placa = 11.5 mm
+  let y1 = 131 mm
+  let y0 = y1 - placa_largo
+  let xc = 25 mm
+  let xi = xc - placa_ancho / 2
+  let xd = xc + placa_ancho / 2
+
+  // why: the slot lets the floor slide past the block that takes the rear screw
+  // Suelo que entra por detrás, guiado por la costilla del armazón
+  sketch planta on xy(z0) { suelo = rect(45.2 mm, y1 - 71.5 mm, center: [25 mm, (y1 + 71.5 mm) / 2], corner: 1 mm) - rect(7.8 mm, 62 mm, center: [17.5 mm, 101 mm]) }
+  suelo = extrude(planta, 1.8 mm)
+  sketch lomo_plano on xz(-71.5 mm) { lomo = polygon([[24.8 mm, z0], [45.2 mm, z0], [45.2 mm, 4.8 mm], [43.8 mm, 6.2 mm], [26.2 mm, 6.2 mm], [24.8 mm, 4.8 mm]]) }
+  lomo = extrude(lomo_plano, y1 - 71.5 mm, down: true)
+
+  // Cuatro postes para atornillar la placa
+  let postes_en = [[xi + taladro_borde, y0 + taladro_borde], [xd - taladro_borde, y0 + taladro_borde], [xi + taladro_borde, y1 - taladro_borde], [xd - taladro_borde, y1 - taladro_borde]]
+  sketch postes_plano on xy(z0 + 0.5 mm) { postes = repeat(circle(d: 6.4 mm), at: postes_en) & rect(45.2 mm, y1 - 71 mm + 6 mm, center: [25 mm, (y1 + 71 mm) / 2 - 3 mm]) }
+  postes = extrude(postes_plano, z_placa - z0 - 0.5 mm)
+
+  // Pestaña trasera: un tornillo M2 la fija al armazón y sirve para tirar del carro
+  sketch pestana_plano on xz(-y1) { pestana = polygon([[8 mm, z0], [32 mm, z0], [32 mm, 8.8 mm], [8 mm, 8.8 mm]]) }
+  pestana = extrude(pestana_plano, 2.5 mm, down: true)
+  sketch solape_plano on xz(-y1 + 1 mm) { solape = rect(5 mm, 2 mm, center: [10.8 mm, z0 + 1 mm]) }
+  solape = extrude(solape_plano, 3 mm, down: true)
+  frame paso = place(origin: [17.5 mm, y1 + 2.5 mm, 5.4 mm], z: [0, 1, 0])
+  paso_tornillo = hole(paso, at: [0, 0], d: 2.4 mm)
+
+  sketch guia_plano on xz(-70 mm) { guia = polygon([[26.3 mm, 0], [43.7 mm, 0], [43.7 mm, 4.8 mm], [26.3 mm, 4.8 mm]]) }
+  guia = cut(guia_plano, depth: 70 mm)
+
+  frame alto = place(origin: [0, 0, z_placa], z: [0, 0, 1], x: [1, 0, 0])
+  // Agujeros para los insertos roscados M2 de la placa
+  insertos = hole(alto, at: postes_en, d: inserto_d, depth: 4.6 mm)
+
+  frame print_bed = place(suelo.bottom, at: [0, 0])
+  frame eje = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame origen = place(origin: [0, 0, 0], z: [0, 0, 1])
+  // Esquina de delante a la izquierda de la placa
+  frame placa = place(origin: [xi, y0, z_placa], z: [0, 0, 1], x: [1, 0, 0])
+}

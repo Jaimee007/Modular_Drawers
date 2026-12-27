@@ -1,11 +1,11 @@
 partdown 3
-part "Cuerpo del cajón" {
+part "Cajón corto de la base" {
   material "PETG"
   color "#c8623f"
   made by print(walls: 3, infill: 15)
   or made by print(process: "SLS"), material "PA12"
 
-  param largo = 97.5 mm in 80..98 mm "Fondo del cajón"
+  param largo = 69 mm in 60..70 mm "Fondo del cajón"
   param pared = 1.6 mm in 1.2..2.4 mm "Pared"
   param suelo = 1.8 mm in 1.6..2.4 mm "Suelo"
   param alto = 38 mm in 25..38 mm "Alto"

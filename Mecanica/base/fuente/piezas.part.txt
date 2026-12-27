@@ -1,0 +1,34 @@
+partdown 3
+part "Piezas sueltas de la placa" {
+  color "#b98a4a"
+  mass 12 g
+  bought
+  designation "Resistencias, diodos, condensadores, fusible y transistores"
+  // Positions from the owner's perfboard layout (20 x 14 holes). x to the right, y to the back
+  // rough: heights are typical ones
+  sketch bajas_plano on xy(1.6 mm) {
+    p0 = rect(2.2 mm, 5 mm, center: [11.11 mm, 33.81 mm])
+    p1 = rect(2.2 mm, 5 mm, center: [13.65 mm, 9.68 mm])
+    p2 = rect(2.2 mm, 5 mm, center: [6.03 mm, 12.22 mm])
+    p3 = rect(5 mm, 2.2 mm, center: [14.92 mm, 43.97 mm])
+    p4 = rect(5 mm, 2.2 mm, center: [25.08 mm, 43.97 mm])
+    p5 = rect(5 mm, 2.2 mm, center: [23.81 mm, 18.57 mm])
+    p6 = rect(5 mm, 2.2 mm, center: [13.65 mm, 18.57 mm])
+    p7 = rect(5 mm, 2.2 mm, center: [6.03 mm, 21.11 mm])
+    p8 = rect(5 mm, 2.2 mm, center: [22.54 mm, 13.49 mm])
+    p9 = rect(2.2 mm, 5 mm, center: [28.89 mm, 9.68 mm])
+    p10 = rect(2.4 mm, 5 mm, center: [36.51 mm, 35.08 mm])
+    p11 = rect(5 mm, 2.4 mm, center: [22.54 mm, 23.65 mm])
+  }
+  bajas = extrude(bajas_plano, 3 mm)
+  sketch condensador_plano on xy(1.6 mm) { condensador = circle(d: 10 mm, center: [28.89 mm, 33.81 mm]) }
+  condensador = extrude(condensador_plano, 17 mm)
+  sketch altas_plano on xy(1.6 mm) {
+    fusible = rect(4 mm, 9 mm, center: [36.51 mm, 26.19 mm])
+    ceramico = rect(5 mm, 2.4 mm, center: [7.30 mm, 36.35 mm])
+    transistores = repeat(rect(3.6 mm, 4.6 mm), at: [[16.19 mm, 16.03 mm], [8.57 mm, 18.57 mm], [18.73 mm, 16.03 mm]])
+    interruptor = rect(5 mm, 2.5 mm, center: [17.46 mm, 5.87 mm])
+  }
+  altas = extrude(altas_plano, 8.5 mm)
+  frame asiento = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

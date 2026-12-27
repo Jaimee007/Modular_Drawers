@@ -9,7 +9,7 @@ part "Adaptador USB-C" {
   param largo = 12 mm in 8..20 mm "Largo del adaptador"
   sketch pcb_plano on xy { pcb = rect(ancho, largo) }
   pcb = extrude(pcb_plano, 1.6 mm)
-  sketch usb_plano on pcb.top { usb = rect(9 mm, 7.4 mm, center: [0, largo / 2 - 2.9 mm]) }
+  sketch usb_plano on pcb.top { usb = rect(9 mm, 7.4 mm, center: [0, largo / 2 - 2.7 mm]) }
   usb = extrude(usb_plano, 3.2 mm)
   color usb "#c9ccd0"
   frame asiento = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

@@ -1,0 +1,15 @@
+partdown 3
+part "Enchufes IDC con cable" {
+  color "#c9c2b0"
+  mass 4 g
+  bought
+  designation "Hembra IDC 2x3 con cable plano"
+  // Positions from the owner's perfboard layout (20 x 14 holes). x to the right, y to the back
+  // rough: 18 from the board with the cable folded is an estimate, not a measurement
+  sketch enchufe_plano on xy(10.7 mm) {
+    j2 = rect(12.6 mm, 6.2 mm, center: [28.89 mm, 50.32 mm])
+    j1 = rect(12.6 mm, 6.2 mm, center: [11.11 mm, 50.32 mm])
+  }
+  enchufe = extrude(enchufe_plano, 8.9 mm)
+  frame asiento = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

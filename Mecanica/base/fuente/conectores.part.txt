@@ -1,0 +1,21 @@
+partdown 3
+part "Conectores J1 y J2" {
+  color "#2a2a2c"
+  mass 6 g
+  bought
+  designation "Box header 2x3 T821106A1S100CEU, 2 unidades"
+  // Positions from the owner's perfboard layout (20 x 14 holes). x to the right, y to the back
+  sketch carcasa_plano on xy(1.6 mm) {
+    j2 = rect(15.28 mm, 8.9 mm, center: [28.89 mm, 50.32 mm]) - rect(12.88 mm, 6.5 mm, center: [28.89 mm, 50.32 mm])
+    j1 = rect(15.28 mm, 8.9 mm, center: [11.11 mm, 50.32 mm]) - rect(12.88 mm, 6.5 mm, center: [11.11 mm, 50.32 mm])
+  }
+  carcasa = extrude(carcasa_plano, 9 mm)
+  sketch fondo_plano on xy(1.6 mm) {
+    j2 = rect(13.4 mm, 7 mm, center: [28.89 mm, 50.32 mm])
+    j1 = rect(13.4 mm, 7 mm, center: [11.11 mm, 50.32 mm])
+  }
+  fondo = extrude(fondo_plano, 2.5 mm)
+  sketch pines_plano on xy(1.6 mm) { pines = repeat(rect(0.64 mm, 0.64 mm), at: [[31.43 mm, 51.59 mm], [28.89 mm, 51.59 mm], [26.35 mm, 51.59 mm], [31.43 mm, 49.05 mm], [28.89 mm, 49.05 mm], [26.35 mm, 49.05 mm], [13.65 mm, 51.59 mm], [11.11 mm, 51.59 mm], [8.57 mm, 51.59 mm], [13.65 mm, 49.05 mm], [11.11 mm, 49.05 mm], [8.57 mm, 49.05 mm]]) }
+  pines = extrude(pines_plano, 8 mm)
+  frame asiento = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
