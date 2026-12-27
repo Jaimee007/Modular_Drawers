@@ -9,6 +9,7 @@
    "parts": [
     "armazon.part",
     "cajon.part",
+    "frente.part",
     "soporte.part"
    ],
    "note": "Unos {parts.mass as mass} para los dos módulos, más las pruebas. Opaco, para: {parts}",
@@ -19,7 +20,7 @@
   {
    "name": "Filamento {material} natural o translúcido",
    "parts": [
-    "frente.part",
+    "tirador.part",
     "luz.part"
    ],
    "note": "Unos {parts.mass as mass}. Deja pasar la luz del LED.",
@@ -129,8 +130,25 @@
    ],
    "steps": [
     {
-     "title": "Imprime los frentes de pie",
-     "note": "De canto, con el borde inferior sobre la cama, en filamento translúcido.\nEstá pensado para salir sin soportes.",
+     "title": "Imprime los frentes boca abajo",
+     "note": "Con la cara lisa sobre la cama y las lengüetas hacia arriba, en el mismo filamento que el cajón.\nLa cara vista copia la textura de la cama.\nEstá pensado para salir sin soportes.",
+     "do": {
+      "tool": "printer_3d"
+     }
+    }
+   ]
+  },
+  {
+   "parts": [
+    "tirador.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Imprime los tiradores",
+     "note": "Con la pestaña plana sobre la cama y la barra hacia arriba, en filamento translúcido.\nEstá pensado para salir sin soportes.",
      "do": {
       "tool": "printer_3d"
      }
@@ -565,8 +583,22 @@
   },
   {
    "title": "Pon los frentes a los cajones",
-   "note": "Mete las dos lengüetas del frente translúcido en las ranuras del cajón y bájalo hasta que haga clic.\nPara quitarlo, saca el cajón y empuja el frente hacia arriba.",
+   "note": "Mete el tirador por detrás del frente, con el hueco para los dedos hacia abajo, hasta que su pestaña quede a ras.\nBaja el frente por las ranuras del cajón hasta que haga clic: así el tirador queda atrapado, sin pegamento.\nPara quitarlo, saca el cajón y empuja el frente hacia arriba.",
    "moves": [
+    {
+     "on": "izq.frente",
+     "up": "+y"
+    },
+    {
+     "add": "izq.tirador",
+     "on": "izq.frente",
+     "from": "+y"
+    },
+    {
+     "add": "der.tirador",
+     "on": "der.frente",
+     "from": "+y"
+    },
     {
      "on": "izq.cajon",
      "up": "+z"
@@ -587,7 +619,7 @@
   },
   {
    "title": "Mete los cajones",
-   "note": "Apoya el cajón en la guía de abajo y empuja; pasa un pequeño tope al entrar.\nAl cerrarlo debe oírse el interruptor. Con el cajón dentro, el clip queda bloqueado.\nPon la etiqueta, de 32 × 13 mm, desde arriba en su marco.",
+   "note": "Apoya el cajón en la guía de abajo y empuja; pasa un pequeño tope al entrar.\nAl cerrarlo debe oírse el interruptor. Con el cajón dentro, el clip queda bloqueado.",
    "moves": [
     {
      "add": "izq.cajon",

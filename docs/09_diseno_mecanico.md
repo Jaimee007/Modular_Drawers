@@ -1,6 +1,6 @@
 # Diseño mecánico: armazón y cajón 1×1
 
-Versión 1.2 · 26 de diciembre de 2026 · **Sin imprimir ni probar**
+Versión 1.3 · 27 de diciembre de 2026 · **Sin imprimir ni probar**
 
 > **Alcance.** Medidas, unión entre módulos, impresión y puntos pendientes de las piezas 3D. Los archivos están en [`Mecanica/cajon_1x1/`](../Mecanica/cajon_1x1/). El modelo interactivo, con la demostración y los pasos de montaje, está en <https://claude.ai/artifact/WQjw7T1dooidhn3Hcb5AZd> (privado del autor).
 
@@ -32,9 +32,11 @@ Objetivo: que encajen entre sí, no se muevan y se suelten con facilidad.
 
 ## 3. Piezas que aloja
 
-**LED RGB de 5 mm, difuso, ánodo común.** Va fijo en la tira de luz, no en el cajón, para que el cable no se mueva al abrir. Entra desde atrás en un agujero de 5,2 mm, inclinado 18° hacia abajo: es lo máximo que cabe entre el cajón y el techo del armazón. La tira tiene una ventana en su cara inferior para que la luz llegue al frente del cajón y a su interior.
+**LED RGB de 5 mm, difuso, ánodo común.** Va fijo en la tira de luz, no en el cajón, para que el cable no se mueva al abrir. Entra desde atrás en un agujero de 5,2 mm, inclinado 18° hacia abajo: es lo máximo que cabe entre el cajón y el techo del armazón. La tira tiene una ventana en su cara inferior para que la luz llegue al tirador translúcido y al interior del cajón.
 
-**Frente del cajón.** Es una pieza aparte en PETG translúcido. Baja por dos ranuras en cola de milano del cuerpo del cajón (0,2 mm de holgura por lado) y hace clic abajo. Con el cajón cerrado no puede salirse, porque la tira de luz queda 0,5 mm por encima. Para quitarlo, saca el cajón y empuja el frente hacia arriba.
+**Frente del cajón.** Una cara lisa, sin etiqueta, del mismo color que el cajón. Es una pieza aparte. Baja por dos ranuras en cola de milano del cuerpo del cajón (0,2 mm de holgura por lado) y hace clic abajo. Con el cajón cerrado no puede salirse, porque la tira de luz queda 0,5 mm por encima. Para quitarlo, saca el cajón y empuja el frente hacia arriba.
+
+**Tirador.** Pieza de PETG translúcido de 25,6 × 8 mm que sobresale 10 mm del frente, con un uñero por debajo. Entra desde detrás del frente (0,2 mm de holgura por lado) y su pestaña queda atrapada entre el frente y los postes del cajón: no lleva pegamento. La luz del LED entra por la pestaña, que mira al interior del cajón.
 
 **Placa `modulo_cajon` (V2).** 40 × 40 × 1,6 mm. Coordenadas en mm desde la esquina superior izquierda, vista por la cara de componentes, con Y hacia abajo.
 
@@ -66,11 +68,12 @@ Todo en PETG, con boquilla de 0,4 mm (supuesta). Los STL ya están orientados so
 |---|---|---|---|---|
 | `armazon` | 1 | El frente | 4 | 25 % |
 | `cajon` (cuerpo) | 1 | Su base | 3 | 15 % |
-| `frente` | 1 | De canto, sobre su borde inferior, en PETG translúcido | 2 | 100 % |
+| `frente` | 1 | Boca abajo, con la cara lisa en la cama. Copia la textura de la cama | 3 | 100 % |
+| `tirador` | 1 | Su pestaña plana, en PETG translúcido | 2 | 100 % |
 | `luz` | 1 | Su cara inferior, en PETG translúcido | 2 | 100 % |
 | `soporte` (del final de carrera) | 1 | Su cara plana más grande | 4 | 50 % |
 
-La guía del cajón deja bajo su suelo un puente de unos 17 mm. Ya existía, pero ahora queda abierto por delante y PrusaSlicer avisa de sus apoyos: revisa esa zona en el primer cajón. Imprime **un** cajón, **un** frente y **una** tira de luz antes de hacer el resto, para comprobar el clic del frente y el brillo real.
+La guía del cajón deja bajo su suelo un puente de unos 17 mm. Ya existía, pero ahora queda abierto por delante y PrusaSlicer avisa de sus apoyos: revisa esa zona en el primer cajón. Imprime **un** cajón, **un** frente, **un** tirador y **una** tira de luz antes de hacer el resto, para comprobar el clic del frente, la sujeción del tirador y el brillo real.
 
 ### Antes de imprimir un armazón entero
 
@@ -105,9 +108,10 @@ El plástico engorda algo al imprimir, así que la holgura real será menor. Usa
 
 | Comprobación | Resultado |
 |---|---|
-| Piezas en reposo | Sin choques, también con el frente aparte y el LED |
+| Piezas en reposo | Sin choques, también con el frente, el tirador y el LED |
 | Abrir el cajón de 0 a 84 mm | Sin choques, salvo el tope de cierre, que debe rozar |
 | Bajar el frente por sus ranuras | Libre hasta el clic; los resaltes aprietan unos 0,3 mm |
+| Tirador montado | Entra libre por detrás; 0,1 mm de juego hacia delante y hacia atrás |
 | Deslizar y encajar un módulo (simulado) | Entra hasta el final, con un pico aproximado de 19 N |
 | Paso del cable plano, recto entre conectores | Sin tocar paredes, con 0,5 mm de sobra por lado |
 | Clip con 5 N de empuje | Margen 2,35 (mínimo exigido, 2) |
@@ -115,7 +119,7 @@ El plástico engorda algo al imprimir, así que la holgura real será menor. Usa
 | Clip mal impreso | Podría romperse hacia 0,8 veces la carga de prueba de 5 N |
 | Movimiento completo | **Marca contacto** entre armazones y con el cajón. Se atribuye al clip y al tope del cajón, que deben rozar; sin confirmar |
 
-Sin comprobar: el brillo a través del frente, la fuerza del clic del frente, la fuerza que aguanta el clip al tirar del módulo, el bloqueo del clip por el cajón y el desgaste con el uso.
+Sin comprobar: el brillo a través del tirador, si el tirador traquetea, la fuerza del clic del frente, la fuerza que aguanta el clip al tirar del módulo, el bloqueo del clip por el cajón y el desgaste con el uso.
 
 ## 6. Pendiente
 

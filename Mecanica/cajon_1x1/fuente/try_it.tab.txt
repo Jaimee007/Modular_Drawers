@@ -70,12 +70,12 @@
     0
    ]
   },
-  "izq.frente": {
+  "izq.tirador": {
    "kind": "pinch",
    "at": [
-    "25 mm",
-    "-9 mm",
-    "7 mm"
+    "26.2 mm",
+    "-10 mm",
+    "31.5 mm"
    ],
    "from": [
     0,
@@ -88,12 +88,12 @@
     1
    ]
   },
-  "der.frente": {
+  "der.tirador": {
    "kind": "pinch",
    "at": [
-    "25 mm",
-    "-9 mm",
-    "7 mm"
+    "26.2 mm",
+    "-10 mm",
+    "31.5 mm"
    ],
    "from": [
     0,
@@ -213,6 +213,16 @@
      ]
     },
     {
+     "t": 0,
+     "for": "0.05 s",
+     "change": "der.tirador",
+     "shift": [
+      0,
+      "-40 mm",
+      0
+     ]
+    },
+    {
      "t": "0.8 s",
      "for": "2.4 s",
      "drive": "desliza",
@@ -244,11 +254,21 @@
      ]
     },
     {
+     "t": "4.2 s",
+     "for": "0.5 s",
+     "change": "der.tirador",
+     "shift": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
      "t": "4.7 s",
      "for": "1.4 s",
      "drive": "der.cajon_abre",
      "to": 0,
-     "grip": "der.frente",
+     "grip": "der.tirador",
      "steady": true
     },
     {
@@ -256,7 +276,7 @@
      "for": "1.4 s",
      "drive": "der.cajon_abre",
      "to": "60 mm",
-     "grip": "der.frente",
+     "grip": "der.tirador",
      "steady": true,
      "button": "Abrir el cajón"
     }
@@ -287,7 +307,7 @@
      "for": "1.4 s",
      "drive": "izq.cajon_abre",
      "to": "70 mm",
-     "grip": "izq.frente",
+     "grip": "izq.tirador",
      "button": "Abrir",
      "steady": true
     },
