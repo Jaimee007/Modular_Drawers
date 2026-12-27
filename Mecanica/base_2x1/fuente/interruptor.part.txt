@@ -1,0 +1,20 @@
+partdown 3
+part "Final de carrera DM1-01P-30-3" {
+  color "#2b2b2b"
+  mass 1 g
+  bought
+  designation "Multicomp DM1-01P-30-3"
+  // Sizes from the maker's drawing. x along the body from the hinge, y away from the lever side reversed, z across the 5.8 thickness
+  sketch cuerpo_plano on xy { cuerpo = rect(12.8 mm, 6.5 mm, center: [6.4 mm, 3.25 mm]) }
+  cuerpo = extrude(cuerpo_plano, 5.8 mm)
+  taladros = hole(cuerpo.top, at: [[3.15 mm, 1.5 mm], [9.65 mm, 1.5 mm]], d: 2.2 mm)
+  sketch patillas_plano on xz { patillas = repeat(rect(0.9 mm, 0.4 mm, center: [1.32 mm, 2.9 mm]), at: [[0, 0], [5.08 mm, 0], [10.16 mm, 0]]) }
+  patillas = extrude(patillas_plano, 3.3 mm)
+  // rough: the lever is drawn pressed, as it stands with the drawer shut
+  sketch palanca_plano on xy(1.1 mm) { palanca = polygon([[1 mm, 6.3 mm], [1.4 mm, 6.3 mm], [1.4 mm, 6.9 mm], [14.2 mm, 7.1 mm], [14.2 mm, 7.45 mm], [1 mm, 7.2 mm]]) }
+  palanca = extrude(palanca_plano, 3.6 mm)
+  color cuerpo "#2b2b2b"
+  color palanca "#c9ccd0"
+  color patillas "#d9b45a"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,23 @@
+partdown 3
+part "Conectores L, U y R" {
+  color "#2a2a2c"
+  mass 9 g
+  bought
+  designation "Box header 2x3 T821106A1S100CEU, 3 unidades"
+  // Positions from base_perforada.kicad_pcb, seen from the parts side. x to the right, y to the back of the furniture
+  sketch conectores_plano on xy(1.6 mm) {
+    l = rect(8.9 mm, 15.28 mm, center: [33.93 mm, 41.72 mm]) - rect(6.5 mm, 12.88 mm, center: [33.93 mm, 41.72 mm])
+    u = rect(8.9 mm, 15.28 mm, center: [33.93 mm, 25.00 mm]) - rect(6.5 mm, 12.88 mm, center: [33.93 mm, 25.00 mm])
+    r = rect(8.9 mm, 15.28 mm, center: [33.93 mm, 8.70 mm]) - rect(6.5 mm, 12.88 mm, center: [33.93 mm, 8.70 mm])
+  }
+  conectores = extrude(conectores_plano, 9 mm)
+  sketch fondo_plano on xy(1.6 mm) {
+    l = rect(7 mm, 13.4 mm, center: [33.93 mm, 41.72 mm])
+    u = rect(7 mm, 13.4 mm, center: [33.93 mm, 25.00 mm])
+    r = rect(7 mm, 13.4 mm, center: [33.93 mm, 8.70 mm])
+  }
+  fondos = extrude(fondo_plano, 2.5 mm)
+  sketch pines_plano on xy(1.6 mm) { pines = repeat(rect(0.64 mm, 0.64 mm), at: [[35.20 mm, 44.26 mm], [32.66 mm, 44.26 mm], [35.20 mm, 41.72 mm], [32.66 mm, 41.72 mm], [35.20 mm, 39.18 mm], [32.66 mm, 39.18 mm], [35.20 mm, 27.54 mm], [32.66 mm, 27.54 mm], [35.20 mm, 25.00 mm], [32.66 mm, 25.00 mm], [35.20 mm, 22.47 mm], [32.66 mm, 22.47 mm], [35.20 mm, 11.24 mm], [32.66 mm, 11.24 mm], [35.20 mm, 8.70 mm], [32.66 mm, 8.70 mm], [35.20 mm, 6.16 mm], [32.66 mm, 6.16 mm]]) }
+  pines = extrude(pines_plano, 8 mm)
+  frame asiento = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

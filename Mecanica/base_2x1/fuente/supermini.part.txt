@@ -1,0 +1,17 @@
+partdown 3
+part "ESP32-C3 SuperMini" {
+  color "#22335c"
+  mass 6 g
+  bought
+  designation "ESP32-C3 SuperMini con dos zocalos de 8 pines"
+  // Positions from base_perforada.kicad_pcb, seen from the parts side. x to the right, y to the back of the furniture
+  sketch zocalo_plano on xy(1.6 mm) { zocalos = repeat(rect(20.4 mm, 2.5 mm), at: [[11.07 mm, 36.64 mm], [11.07 mm, 20.64 mm]]) }
+  zocalos = extrude(zocalo_plano, 11 mm)
+  sketch mini_plano on xy(12.6 mm) { mini = rect(22.5 mm, 18 mm, center: [11.07 mm, 28.64 mm]) }
+  mini = extrude(mini_plano, 1.2 mm)
+  sketch usb_plano on mini.top { usb = rect(7.4 mm, 9 mm, center: [2.60 mm, 28.64 mm]) }
+  usb = extrude(usb_plano, 3.2 mm)
+  sketch chip_plano on mini.top { chip = rect(5 mm, 5 mm, center: [13.00 mm, 28.64 mm]) }
+  chip = extrude(chip_plano, 0.9 mm)
+  frame asiento = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

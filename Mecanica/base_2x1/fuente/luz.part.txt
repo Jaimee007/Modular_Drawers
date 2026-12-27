@@ -1,0 +1,58 @@
+partdown 3
+part "Tira de luz" {
+  material "PETG"
+  color "#f3f6f4"
+  made by print(walls: 2, infill: 100)
+  or made by print, material "PLA"
+
+  param cara = 1.2 mm in 0.8..2 mm "Espesor de la cara frontal"
+  param suelo = 1 mm in 0.8..1.6 mm "Espesor de la cara inferior"
+  param led_d = 5.2 mm in 5..5.6 mm "Agujero del LED de 5 mm"
+
+  let z0 = 40.5 mm
+
+  // Cara inferior, deja caer la luz dentro del cajón
+  sketch base_plano on xy(z0) { base = rect(42.95 mm, 16 mm, center: [26.275 mm, 7 mm]) }
+  base = extrude(base_plano, suelo)
+
+  // Franja frontal, visible con el cajón cerrado
+  sketch franja_plano on xz { franja = rect(49.4 mm, 9.2 mm, center: [25 mm, z0 + 4.6 mm], corner: [0, 0, 1 mm, 1 mm]) }
+  franja = extrude(franja_plano, 3 mm)
+  sketch vaciado_plano on yz(46.6 mm) { vaciado = polygon([[1 mm, z0 + suelo], [1 mm, 48.7 mm], [0, 47.7 mm], [-3 mm + cara, 45.9 mm], [-3 mm + cara, z0 + suelo]]) }
+  vaciado = cut(vaciado_plano, depth: 43.2 mm)
+
+  // Paredes laterales y trasera
+  sketch paredes_plano on xy(z0) {
+    izquierda = rect(1.2 mm, 17.5 mm, center: [5.4 mm, 6.25 mm])
+    derecha = rect(1.2 mm, 17.5 mm, center: [47.15 mm, 6.25 mm])
+    detras = rect(42.95 mm, 1.6 mm, center: [26.275 mm, 14.2 mm])
+  }
+  paredes = extrude(paredes_plano, 7.2 mm)
+
+  // Ventana en la cara inferior: deja bajar la luz al frente y al interior del cajón
+  sketch ventana_plano on xy(z0 + 1.5 mm) { ventana = rect(27.5 mm, 9.5 mm, center: [26.25 mm, 5.25 mm]) }
+  ventana = cut(ventana_plano, depth: 3 mm)
+
+  // Taco que sujeta el LED, inclinado para que también apunte al frente del cajón
+  // why: 18 degrees is the most that fits between the drawer and the frame's ceiling
+  let led_y = 14 mm
+  let led_z = z0 + 4.43 mm
+  let led_en = formula(a, is: [25 mm, led_y - a * cos(18 deg), led_z - a * sin(18 deg)])
+  sketch taco_plano on xy(z0) { taco = rect(9.4 mm, 4.5 mm, center: [25 mm, 12.75 mm]) }
+  taco = extrude(taco_plano, 7.2 mm)
+  led = cut(along: [led_en(-4 mm), led_en(11 mm)], d: led_d)
+  // Asiento del reborde del LED, que entra desde atrás
+  led_reborde = cut(along: [led_en(-5 mm), led_en(1 mm)], d: 6.2 mm)
+
+  // Resaltes que encajan en los costados del armazón
+  sketch resalte_plano on xy(43 mm) {
+    derecha = polygon([[47.5 mm, 7 mm], [48.25 mm, 7.75 mm], [48.25 mm, 8.25 mm], [47.5 mm, 9 mm]])
+  }
+  resaltes = extrude(resalte_plano, 3 mm)
+  sketch resalte_i_plano on xy(42 mm) { izquierda = polygon([[5 mm, 7 mm], [4.25 mm, 7.75 mm], [4.25 mm, 8.25 mm], [5 mm, 9 mm]]) }
+  resalte_i = extrude(resalte_i_plano, 1.4 mm)
+
+  frame print_bed = place(base.bottom, at: [0, 0])
+  frame led_asiento = place(origin: led_en(1 mm), z: [0, -cos(18 deg), -sin(18 deg)], x: [1, 0, 0])
+  frame origen = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

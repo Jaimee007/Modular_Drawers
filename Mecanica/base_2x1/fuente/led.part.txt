@@ -1,0 +1,11 @@
+partdown 3
+part "LED RGB de 5 mm" {
+  color "#f4f4f0"
+  mass 0.3 g
+  bought
+  designation "LED RGB 5 mm, difuso, ánodo común"
+  // Medidas habituales de un LED de 5 mm. z va del reborde a la punta
+  sketch perfil on xz { medio = path([0, -1 mm], line([2.9 mm, -1 mm]), line([2.9 mm, 0]), line([2.5 mm, 0]), line([2.5 mm, 5.1 mm]), arc([0, 7.6 mm], center: [0, 5.1 mm], way: ccw)) }
+  cuerpo = revolve(perfil, axis: y)
+  frame asiento = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
