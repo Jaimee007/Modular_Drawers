@@ -8,35 +8,65 @@ part "Carro de la placa" {
   // rough: 60 x 40 with holes 2.4 in from the corners comes from the layout drawing; measure the real board before printing
   param placa_largo = 60 mm in 56..62 mm "Largo de la placa perforada"
   param placa_ancho = 40 mm in 36..41 mm "Ancho de la placa perforada"
+  param placa_grueso = 1.6 mm in 1..2 mm "Grueso de la placa perforada"
   param taladro_borde = 2.4 mm in 1.5..4 mm "Del borde al centro del taladro"
   param inserto_d = 3.2 mm in 2.8..3.6 mm "Agujero del inserto M2"
 
   let z0 = 2.2 mm
-  let z_placa = 11.5 mm
+  // rough: the adapter has not been measured
+  param usb_ancho = 20 mm in 12..21 mm "Ancho del adaptador USB-C"
+  param usb_largo = 12 mm in 8..16 mm "Largo del adaptador USB-C"
+  param usb_grueso = 1.6 mm in 1..2 mm "Grueso del adaptador USB-C"
+  // why: leaves the USB-C under the board, and still lets the side cable pass through its opening
+  let z_placa = 13.2 mm
+  let yb = 130.8 mm
+  let usb_x = 13.7 mm
+  let usb_z = 5.6 mm
   let y1 = 131 mm
-  let y0 = y1 - placa_largo
+  let y0 = yb - placa_largo
   let xc = 25 mm
   let xi = xc - placa_ancho / 2
   let xd = xc + placa_ancho / 2
 
-  // why: the slot lets the floor slide past the block that takes the rear screw
+  // why: open over the guide rib, so it slides past the block that takes the rear screw
   // Suelo que entra por detrás, guiado por la costilla del armazón
-  sketch planta on xy(z0) { suelo = rect(45.2 mm, y1 - 71.5 mm, center: [25 mm, (y1 + 71.5 mm) / 2], corner: 1 mm) - rect(7.8 mm, 62 mm, center: [17.5 mm, 101 mm]) }
+  sketch planta on xy(z0) { suelo = rect(45.2 mm, y1 - 71.5 mm, center: [25 mm, (y1 + 71.5 mm) / 2], corner: 1 mm) - rect(17.4 mm, 64 mm, center: [35 mm, 101 mm]) }
   suelo = extrude(planta, 1.8 mm)
-  sketch lomo_plano on xz(-71.5 mm) { lomo = polygon([[24.8 mm, z0], [45.2 mm, z0], [45.2 mm, 4.8 mm], [43.8 mm, 6.2 mm], [26.2 mm, 6.2 mm], [24.8 mm, 4.8 mm]]) }
-  lomo = extrude(lomo_plano, y1 - 71.5 mm, down: true)
+  // Nervio que da rigidez a la tira estrecha
+  sketch nervio_plano on xy(z0) { nervio = rect(2.4 mm, y1 - 71.5 mm, center: [44.95 mm, (y1 + 71.5 mm) / 2]) }
+  nervio = extrude(nervio_plano, 5.8 mm)
 
-  // Cuatro postes para atornillar la placa
-  let postes_en = [[xi + taladro_borde, y0 + taladro_borde], [xd - taladro_borde, y0 + taladro_borde], [xi + taladro_borde, y1 - taladro_borde], [xd - taladro_borde, y1 - taladro_borde]]
-  sketch postes_plano on xy(z0 + 0.5 mm) { postes = repeat(circle(d: 6.4 mm), at: postes_en) & rect(45.2 mm, y1 - 71 mm + 6 mm, center: [25 mm, (y1 + 71 mm) / 2 - 3 mm]) }
+  // Tres postes para atornillar la placa; la cuarta esquina queda sobre el USB-C
+  let postes_en = [[xi + taladro_borde, y0 + taladro_borde], [xd - taladro_borde, y0 + taladro_borde], [xd - taladro_borde, yb - taladro_borde]]
+  sketch postes_plano on xy(z0 + 0.5 mm) { postes = repeat(circle(d: 6.4 mm), at: postes_en) & rect(45.2 mm, y1 - 70 mm, center: [25 mm, (y1 + 70 mm) / 2]) }
   postes = extrude(postes_plano, z_placa - z0 - 0.5 mm)
 
-  // Pestaña trasera: un tornillo M2 la fija al armazón y sirve para tirar del carro
-  sketch pestana_plano on xz(-y1) { pestana = polygon([[8 mm, z0], [32 mm, z0], [32 mm, 8.8 mm], [8 mm, 8.8 mm]]) }
-  pestana = extrude(pestana_plano, 2.5 mm, down: true)
-  sketch solape_plano on xz(-y1 + 1 mm) { solape = rect(5 mm, 2 mm, center: [10.8 mm, z0 + 1 mm]) }
-  solape = extrude(solape_plano, 3 mm, down: true)
-  frame paso = place(origin: [17.5 mm, y1 + 2.5 mm, 5.4 mm], z: [0, 1, 0])
+  // Debajo de los postes de la derecha, en rampa para imprimir sin soportes
+  sketch rampa_plano on xz(-70 mm) { rampa = polygon([[26.3 mm, 0], [43.7 mm, 0], [43.7 mm, 4.8 mm], [39 mm, 9.5 mm], [26.3 mm, 9.5 mm]]) }
+  rampa = cut(rampa_plano, depth: 62 mm)
+
+  // Pared trasera: lleva la boca del USB-C y el tornillo que fija el carro
+  sketch pared_plano on xz(-y1) { pared = polygon([[2.6 mm, z0], [47.4 mm, z0], [47.4 mm, 10.2 mm], [25.2 mm, 10.2 mm], [25.2 mm, z_placa], [2.6 mm, z_placa]]) }
+  pared = extrude(pared_plano, 2.5 mm, down: true)
+  sketch solape_d_plano on xz(-y1 + 1 mm) { solape_d = rect(2.4 mm, 5.8 mm, center: [44.95 mm, z0 + 2.9 mm]) }
+  solape_d = extrude(solape_d_plano, 3 mm, down: true)
+
+  // Repisa y labio que sujetan la esquina sin tornillo: la placa se mete inclinada
+  sketch repisa_plano on yz(5.4 mm) { repisa = polygon([[y1 + 1 mm, z_placa - 3.4 mm], [y1, z_placa - 2.4 mm], [y1 - 2 mm, z_placa - 0.4 mm], [y1 - 2 mm, z_placa], [y1, z_placa], [y1, z_placa + placa_grueso + 0.25 mm], [y1 - 1.1 mm, z_placa + placa_grueso + 0.25 mm], [y1 - 1.1 mm, z_placa + placa_grueso + 1.5 mm], [y1 + 2.5 mm, z_placa + placa_grueso + 1.5 mm], [y1 + 2.5 mm, z_placa - 3.4 mm]]) }
+  repisa = extrude(repisa_plano, 7 mm)
+
+  // Asiento del adaptador USB-C: una brida lo rodea por la ranura de debajo
+  sketch asiento_plano on xy(z0) { asiento = rect(22.2 mm, usb_largo + 2 mm, center: [usb_x, y1 - usb_largo / 2 - 1 mm]) }
+  asiento = extrude(asiento_plano, usb_z - z0)
+  sketch tope_plano on xy(usb_z - 0.5 mm) { tope = rect(12 mm, 1.6 mm, center: [usb_x, y1 - usb_largo - 1.1 mm]) }
+  tope = extrude(tope_plano, usb_grueso + 0.5 mm)
+  sketch brida_plano on xz(-y1 + usb_largo - 1.5 mm) { brida = rect(24 mm, 1.6 mm, center: [usb_x, z0 + 0.7 mm]) + rect(1.5 mm, 6 mm, center: [usb_x - 11 mm, z0 + 2.9 mm]) + rect(1.5 mm, 6 mm, center: [usb_x + 11 mm, z0 + 2.9 mm]) }
+  brida = cut(brida_plano, depth: 3.4 mm)
+  // Boca del USB-C
+  sketch boca_plano on xz(-y1 + 0.2 mm) { boca = rect(9.6 mm, 3.7 mm, center: [usb_x, usb_z + usb_grueso + 1.65 mm], corner: 0.8 mm) }
+  boca = cut(boca_plano, depth: 3 mm)
+
+  frame paso = place(origin: [30.5 mm, y1 + 2.5 mm, 7.2 mm], z: [0, 1, 0])
   paso_tornillo = hole(paso, at: [0, 0], d: 2.4 mm)
 
   sketch guia_plano on xz(-70 mm) { guia = polygon([[26.3 mm, 0], [43.7 mm, 0], [43.7 mm, 4.8 mm], [26.3 mm, 4.8 mm]]) }
@@ -49,6 +79,7 @@ part "Carro de la placa" {
   frame print_bed = place(suelo.bottom, at: [0, 0])
   frame eje = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
   frame origen = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame adaptador = place(origin: [usb_x, y1 - usb_largo / 2, usb_z], z: [0, 0, 1], x: [1, 0, 0])
   // Esquina de delante a la izquierda de la placa
   frame placa = place(origin: [xi, y0, z_placa], z: [0, 0, 1], x: [1, 0, 0])
 }

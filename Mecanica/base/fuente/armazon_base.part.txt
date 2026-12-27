@@ -155,8 +155,8 @@ part "Armazón de la base" {
   let paso_centro = 21 mm
   sketch paso_lados_plano on yz(60 mm) { paso = rect(16 mm, paso_ancho, center: [fondo - 7 mm, paso_centro], corner: 1.5 mm) }
   paso_lados = cut(paso_lados_plano)
-  sketch paso_alto_plano on xy(60 mm) { paso = rect(12.5 mm, 16 mm, center: [14.75 mm, fondo - 7 mm], corner: 1.5 mm) }
-  // why: the base stands on the bottom row, so only the roof is open, and just beside the USB-C holder
+  sketch paso_alto_plano on xy(60 mm) { paso = rect(paso_ancho, 16 mm, center: [paso_centro, fondo - 7 mm], corner: 1.5 mm) }
+  // why: the base stands on the bottom row, so only the roof is open
   paso_alto = cut(paso_alto_plano, depth: 20 mm)
 
   // Esquina donde se atornilla el soporte del interruptor y la placa
@@ -168,26 +168,12 @@ part "Armazón de la base" {
 
   // Bloque donde se atornilla el carro de la placa
   let y_bloque = fondo - 4 mm
-  sketch bloque_c_base on xz(-y_bloque) { bloque = rect(7 mm, 7.4 mm, center: [17.5 mm, 5.1 mm]) }
-  sketch bloque_c_medio on xz(-y_bloque + 6 mm) { bloque = rect(7 mm, 7.4 mm, center: [17.5 mm, 5.1 mm]) }
-  sketch bloque_c_punta on xz(-y_bloque + 14 mm) { bloque = rect(7 mm, 0.6 mm, center: [17.5 mm, 1.7 mm]) }
+  // why: it stands on the guide rib, so the USB-C adapter has the whole left side under the board
+  sketch bloque_c_base on xz(-y_bloque) { bloque = rect(7 mm, 6.2 mm, center: [30.5 mm, 7.1 mm]) }
+  sketch bloque_c_medio on xz(-y_bloque + 6 mm) { bloque = rect(7 mm, 6.2 mm, center: [30.5 mm, 7.1 mm]) }
+  sketch bloque_c_punta on xz(-y_bloque + 13 mm) { bloque = rect(7 mm, 0.5 mm, center: [30.5 mm, 4.25 mm]) }
   bloque_c = extrude(bloque_c_base, 6 mm)
   bloque_c_cuna = loft([bloque_c_medio, bloque_c_punta])
-
-  // Dos bloques en el techo para el soporte del USB-C
-  let usb_xa = 25.5 mm
-  let usb_xb = 37.5 mm
-  sketch bloque_u_base on xz(-y_bloque) {
-    izquierdo = rect(7 mm, 6.8 mm, center: [usb_xa, 45.2 mm])
-    derecho = rect(6.6 mm, 6.8 mm, center: [usb_xb, 45.2 mm])
-  }
-  bloque_u = extrude(bloque_u_base, 6 mm)
-  sketch bloque_ua_medio on xz(-y_bloque + 6 mm) { bloque = rect(7 mm, 6.8 mm, center: [usb_xa, 45.2 mm]) }
-  sketch bloque_ua_punta on xz(-y_bloque + 13 mm) { bloque = rect(7 mm, 0.6 mm, center: [usb_xa, 48.3 mm]) }
-  bloque_ua_cuna = loft([bloque_ua_medio, bloque_ua_punta])
-  sketch bloque_ub_medio on xz(-y_bloque + 6 mm) { bloque = rect(6.6 mm, 6.8 mm, center: [usb_xb, 45.2 mm]) }
-  sketch bloque_ub_punta on xz(-y_bloque + 13 mm) { bloque = rect(6.6 mm, 0.6 mm, center: [usb_xb, 48.3 mm]) }
-  bloque_ub_cuna = loft([bloque_ub_medio, bloque_ub_punta])
 
   // Uñas en los costados: el suelo del carro se mete debajo y no se levanta
   sketch una_plano on xy(4.4 mm) {
@@ -196,12 +182,8 @@ part "Armazón de la base" {
   }
   unas = extrude(una_plano, 1.8 mm)
 
-  frame seat_c = place(origin: [17.5 mm, y_bloque, 5.4 mm], z: [0, 1, 0])
-  frame seat_ua = place(origin: [usb_xa, y_bloque, 45 mm], z: [0, 1, 0])
-  frame seat_ub = place(origin: [usb_xb, y_bloque, 45 mm], z: [0, 1, 0])
+  frame seat_c = place(origin: [30.5 mm, y_bloque, 7.2 mm], z: [0, 1, 0])
   inserto_c = hole(seat_c, at: [0, 0], d: inserto_d, depth: 5 mm)
-  inserto_ua = hole(seat_ua, at: [0, 0], d: inserto_d, depth: 5 mm)
-  inserto_ub = hole(seat_ub, at: [0, 0], d: inserto_d, depth: 5 mm)
   // Agujeros para los insertos roscados M2
   frame seat_a = place(origin: [43.6 mm, asiento, 43.67 mm], z: [0, 1, 0])
   inserto_a = hole(seat_a, at: [0, 0], d: inserto_d, depth: 4.5 mm)
@@ -229,9 +211,7 @@ part "Armazón de la base" {
   frame print_bed = place(cuerpo.front, at: [0, 0])
   frame origen = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame carril = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
-  frame tornillo_c = place(origin: [17.5 mm, y_bloque + 2.5 mm, 5.4 mm], z: [0, 1, 0])
-  frame tornillo_ua = place(origin: [usb_xa, y_bloque + 2.5 mm, 45 mm], z: [0, 1, 0])
-  frame tornillo_ub = place(origin: [usb_xb, y_bloque + 2.5 mm, 45 mm], z: [0, 1, 0])
+  frame tornillo_c = place(origin: [30.5 mm, y_bloque + 2.5 mm, 7.2 mm], z: [0, 1, 0])
   frame carro = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
   frame derecha = place(origin: [u, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
   frame arriba = place(origin: [0, 0, u], z: [0, -1, 0], x: [1, 0, 0])
