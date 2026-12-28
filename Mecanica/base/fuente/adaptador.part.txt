@@ -4,12 +4,12 @@ part "Adaptador USB-C" {
   mass 3 g
   bought
   designation "Adaptador USB-C hembra a pines de 2,54 mm"
-  // rough: the real adapter has not been measured; this is a typical size
-  param ancho = 20 mm in 10..26 mm "Ancho del adaptador"
-  param largo = 12 mm in 8..20 mm "Largo del adaptador"
+  // rough: two 3.2 mm holes are left out, their position is not measured
+  param ancho = 21.7 mm in 10..26 mm "Ancho del adaptador"
+  param largo = 12.9 mm in 8..20 mm "Largo del adaptador"
   sketch pcb_plano on xy { pcb = rect(ancho, largo) }
-  pcb = extrude(pcb_plano, 1.6 mm)
-  sketch usb_plano on pcb.top { usb = rect(9 mm, 7.4 mm, center: [0, largo / 2 - 2.7 mm]) }
+  pcb = extrude(pcb_plano, 1.06 mm)
+  sketch usb_plano on pcb.top { usb = rect(9 mm, 7.3 mm, center: [0, largo / 2 - 2.5 mm]) }
   usb = extrude(usb_plano, 3.2 mm)
   color usb "#c9ccd0"
   frame asiento = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

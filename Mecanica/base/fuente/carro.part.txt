@@ -5,22 +5,21 @@ part "Carro de la placa" {
   made by print(walls: 3, infill: 20)
   or made by print(process: "SLS"), material "PA12"
 
-  // rough: 60 x 40 with holes 2.4 in from the corners comes from the layout drawing; measure the real board before printing
   param placa_largo = 60 mm in 56..62 mm "Largo de la placa perforada"
   param placa_ancho = 40 mm in 36..41 mm "Ancho de la placa perforada"
   param placa_grueso = 1.6 mm in 1..2 mm "Grueso de la placa perforada"
-  param taladro_borde = 2.4 mm in 1.5..4 mm "Del borde al centro del taladro"
+  param taladro_borde = 2 mm in 1.5..4 mm "Del borde al centro del taladro"
   param inserto_d = 3.2 mm in 2.8..3.6 mm "Agujero del inserto M2"
 
   let z0 = 2.2 mm
-  // rough: the adapter has not been measured
-  param usb_ancho = 20 mm in 12..21 mm "Ancho del adaptador USB-C"
-  param usb_largo = 12 mm in 8..16 mm "Largo del adaptador USB-C"
-  param usb_grueso = 1.6 mm in 1..2 mm "Grueso del adaptador USB-C"
+  param usb_ancho = 21.7 mm in 18..22 mm "Ancho del adaptador USB-C"
+  param usb_largo = 12.9 mm in 10..15 mm "Largo del adaptador USB-C"
+  param usb_grueso = 1.06 mm in 0.8..1.7 mm "Grueso del adaptador USB-C"
+  param usb_vuelo = 1.15 mm in 0.8..1.6 mm "Lo que asoma el conector USB-C de su placa"
   // why: leaves the USB-C under the board, and still lets the side cable pass through its opening
   let z_placa = 13.2 mm
   let yb = 130.8 mm
-  let usb_x = 13.7 mm
+  let usb_x = 15.2 mm
   let usb_z = 5.6 mm
   let y1 = 131 mm
   let y0 = yb - placa_largo
@@ -55,18 +54,37 @@ part "Carro de la placa" {
   sketch repisa_plano on yz(5.4 mm) { repisa = polygon([[y1 + 1 mm, z_placa - 3.4 mm], [y1, z_placa - 2.4 mm], [y1 - 2 mm, z_placa - 0.4 mm], [y1 - 2 mm, z_placa], [y1, z_placa], [y1, z_placa + placa_grueso + 0.25 mm], [y1 - 1.1 mm, z_placa + placa_grueso + 0.25 mm], [y1 - 1.1 mm, z_placa + placa_grueso + 1.5 mm], [y1 + 2.5 mm, z_placa + placa_grueso + 1.5 mm], [y1 + 2.5 mm, z_placa - 3.4 mm]]) }
   repisa = extrude(repisa_plano, 7 mm)
 
-  // Asiento del adaptador USB-C: una brida lo rodea por la ranura de debajo
-  sketch asiento_plano on xy(z0) { asiento = rect(22.2 mm, usb_largo + 2 mm, center: [usb_x, y1 - usb_largo / 2 - 1 mm]) }
-  asiento = extrude(asiento_plano, usb_z - z0)
-  sketch tope_plano on xy(usb_z - 0.5 mm) { tope = rect(12 mm, 1.6 mm, center: [usb_x, y1 - usb_largo - 1.1 mm]) }
-  tope = extrude(tope_plano, usb_grueso + 0.5 mm)
-  sketch brida_plano on xz(-y1 + usb_largo - 1.5 mm) { brida = rect(24 mm, 1.6 mm, center: [usb_x, z0 + 0.7 mm]) + rect(1.5 mm, 6 mm, center: [usb_x - 11 mm, z0 + 2.9 mm]) + rect(1.5 mm, 6 mm, center: [usb_x + 11 mm, z0 + 2.9 mm]) }
-  brida = cut(brida_plano, depth: 3.4 mm)
-  // Boca del USB-C
-  sketch boca_plano on xz(-y1 + 0.2 mm) { boca = rect(9.6 mm, 3.7 mm, center: [usb_x, usb_z + usb_grueso + 1.65 mm], corner: 0.8 mm) }
-  boca = cut(boca_plano, depth: 3 mm)
+  // Asiento del adaptador USB-C, con hueco delante para las patas soldadas
+  let xa = usb_x - usb_ancho / 2 - 0.2 mm
+  let xb = usb_x + usb_ancho / 2 + 0.2 mm
+  let zl = usb_z + usb_grueso + 0.2 mm
+  let ya = y1 - usb_largo
+  sketch asiento_plano on xz(-y1 - 1 mm) { asiento = rect(23.7 mm, usb_z - z0, center: [14.45 mm, (z0 + usb_z) / 2]) }
+  asiento = extrude(asiento_plano, usb_largo + 1 mm)
+  // Carriles: el adaptador entra desde delante y queda sujeto por los dos cantos
+  sketch carriles_plano on xz(-y1 - 1 mm) {
+    izquierdo = polygon([[2.6 mm, z0], [xa, z0], [xa, zl], [xa + 1.1 mm, zl], [xa + 1.1 mm, zl + 1.2 mm], [2.6 mm, zl + 1.2 mm]])
+    derecho = polygon([[26 mm, 4.9 mm], [26.3 mm, 4.9 mm], [27.8 mm, 6.4 mm], [27.8 mm, zl + 1.2 mm], [xb - 1.1 mm, zl + 1.2 mm], [xb - 1.1 mm, zl], [xb, zl], [xb, usb_z], [26 mm, usb_z]])
+  }
+  carriles = extrude(carriles_plano, usb_largo)
+  sketch patas_plano on xy(usb_z) { patas = rect(17 mm, 5.5 mm, center: [usb_x, ya + 2.25 mm]) }
+  patas = cut(patas_plano, depth: usb_z - z0 - 1.8 mm)
 
-  frame paso = place(origin: [30.5 mm, y1 + 2.5 mm, 7.2 mm], z: [0, 1, 0])
+  // Lengüeta con tope: baja para meter el adaptador; dentro del armazón ya no puede bajar
+  // why: the frame's floor is 0.2 below it, so pushing a charger in cannot unlatch it
+  sketch ranura_plano on xy(z0 + 3 mm) { ranura = rect(9.2 mm, 22 mm, center: [usb_x, ya - 10.4 mm]) - rect(8 mm, 21.4 mm, center: [usb_x, ya - 10.7 mm]) }
+  ranura = cut(ranura_plano, depth: 4 mm)
+  sketch tope_plano on yz(usb_x - 4 mm) { tope = polygon([[ya - 0.2 mm, z0 + 1 mm], [ya - 0.2 mm, usb_z + usb_grueso], [ya - 1.4 mm, usb_z + usb_grueso], [ya - 4 mm, z0 + 1.8 mm], [ya - 4 mm, z0 + 1 mm]]) }
+  tope = extrude(tope_plano, 8 mm)
+
+  // Boca del USB-C, y rebaje para que el enchufe del cargador llegue hasta el conector
+  let usb_eje = usb_z + usb_grueso + 1.65 mm
+  sketch boca_plano on xz(-y1 + 0.2 mm) { boca = rect(9.6 mm, 3.8 mm, center: [usb_x, usb_eje], corner: 0.8 mm) }
+  boca = cut(boca_plano, depth: 3 mm)
+  sketch rebaje_plano on xz(-y1 - usb_vuelo) { rebaje = rect(13.4 mm, 7.2 mm, center: [usb_x, usb_eje], corner: 1.5 mm) }
+  rebaje = cut(rebaje_plano, depth: 3 mm)
+
+  frame paso = place(origin: [32.5 mm, y1 + 2.5 mm, 7.2 mm], z: [0, 1, 0])
   paso_tornillo = hole(paso, at: [0, 0], d: 2.4 mm)
 
   sketch guia_plano on xz(-70 mm) { guia = polygon([[26.3 mm, 0], [43.7 mm, 0], [43.7 mm, 4.8 mm], [26.3 mm, 4.8 mm]]) }

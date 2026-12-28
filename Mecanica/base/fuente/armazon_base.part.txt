@@ -169,9 +169,9 @@ part "Armazón de la base" {
   // Bloque donde se atornilla el carro de la placa
   let y_bloque = fondo - 4 mm
   // why: it stands on the guide rib, so the USB-C adapter has the whole left side under the board
-  sketch bloque_c_base on xz(-y_bloque) { bloque = rect(7 mm, 6.2 mm, center: [30.5 mm, 7.1 mm]) }
-  sketch bloque_c_medio on xz(-y_bloque + 6 mm) { bloque = rect(7 mm, 6.2 mm, center: [30.5 mm, 7.1 mm]) }
-  sketch bloque_c_punta on xz(-y_bloque + 13 mm) { bloque = rect(7 mm, 0.5 mm, center: [30.5 mm, 4.25 mm]) }
+  sketch bloque_c_base on xz(-y_bloque) { bloque = rect(7 mm, 6.2 mm, center: [32.5 mm, 7.1 mm]) }
+  sketch bloque_c_medio on xz(-y_bloque + 6 mm) { bloque = rect(7 mm, 6.2 mm, center: [32.5 mm, 7.1 mm]) }
+  sketch bloque_c_punta on xz(-y_bloque + 13 mm) { bloque = rect(7 mm, 0.5 mm, center: [32.5 mm, 4.25 mm]) }
   bloque_c = extrude(bloque_c_base, 6 mm)
   bloque_c_cuna = loft([bloque_c_medio, bloque_c_punta])
 
@@ -182,7 +182,7 @@ part "Armazón de la base" {
   }
   unas = extrude(una_plano, 1.8 mm)
 
-  frame seat_c = place(origin: [30.5 mm, y_bloque, 7.2 mm], z: [0, 1, 0])
+  frame seat_c = place(origin: [32.5 mm, y_bloque, 7.2 mm], z: [0, 1, 0])
   inserto_c = hole(seat_c, at: [0, 0], d: inserto_d, depth: 5 mm)
   // Agujeros para los insertos roscados M2
   frame seat_a = place(origin: [43.6 mm, asiento, 43.67 mm], z: [0, 1, 0])
@@ -211,7 +211,7 @@ part "Armazón de la base" {
   frame print_bed = place(cuerpo.front, at: [0, 0])
   frame origen = place(origin: [0, 0, 0], z: [0, 0, 1])
   frame carril = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
-  frame tornillo_c = place(origin: [30.5 mm, y_bloque + 2.5 mm, 7.2 mm], z: [0, 1, 0])
+  frame tornillo_c = place(origin: [32.5 mm, y_bloque + 2.5 mm, 7.2 mm], z: [0, 1, 0])
   frame carro = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
   frame derecha = place(origin: [u, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
   frame arriba = place(origin: [0, 0, u], z: [0, -1, 0], x: [1, 0, 0])
