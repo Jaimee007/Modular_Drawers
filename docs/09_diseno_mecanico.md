@@ -94,6 +94,18 @@ Los tramos de prueba ya están cortados a 35 mm en [`prueba_union/`](../Mecanica
 | 0,00 | 0 |
 | +0,05 | Interferencia de 0,05 mm |
 
+**Resultado del 28 de diciembre.** Jaime imprimió los tramos (se recomendó el de -0,10): encajan bien, pero bailan un poco. Calculado con el modelo, apretar solo la cola de milano no basta: entre las caras de dos armazones quedan 0,2 mm y el vecino pivota sobre la lengüeta. Vaivén en la esquina lejana del vecino, moviéndolo arriba y abajo, con dos zonas ajustadas (armazón entero) y las medidas exactas del modelo:
+
+| Unión | Apriete -0,10 | Apriete -0,05 | Apriete 0,00 |
+|---|---|---|---|
+| Actual, un raíl | 1,7 mm | 1,3 mm | 0,9 mm |
+| Dos raíles por lado | 1,0 mm | 0,7 mm | 0,5 mm |
+| Un raíl con apoyos en las caras | 0,9 mm | 0,45 mm | 0 |
+
+Los **apoyos** son resaltes de 0,1 mm con rampas, a los dos lados de cada cola de milano y a la altura de la zona ajustada. Cierran los 0,2 mm entre caras y solo tocan en la posición final. No afectan a los pasos de cable, al clip ni al cajón. Están en los archivos `dos_tramos_apriete_*_con_apoyos.3mf`: **imprime primero el de -0,05**. Si entra forzado, pasa al de -0,10; si aún baila, al de 0,00. Aún no están en el modelo: se añadirán cuando la prueba los confirme.
+
+El segundo raíl se descarta de momento: quita menos juego, añade rozamiento y el de abajo obligaría a subir otra franja del suelo del cajón.
+
 El plástico engorda algo al imprimir, así que la holgura real será menor. Usa el mismo filamento y perfil que en los armazones. El armazón entero tiene dos zonas ajustadas por lengüeta y el tramo solo una: costará más de deslizar. El tramo tampoco prueba el bloqueo del clip por el cajón.
 
 ### Material adicional por módulo

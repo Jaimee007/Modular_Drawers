@@ -3,6 +3,8 @@
 
 Corta el armazón a 35 mm desde el frente, rehace la zona ajustada con cada
 valor de «Apriete de la unión» y graba ese valor en el costado izquierdo.
+Los archivos «con_apoyos» llevan además unos apoyos de 0,1 mm en las cuatro
+caras, para que los armazones se toquen también lejos de la cola de milano.
 
     pip install build123d
     python generar_tramos.py
@@ -24,6 +26,7 @@ ARMAZON = AQUI.parent / "step" / "armazon.step"
 LARGO = 35.0
 APRIETE_MODELO = -0.10  # con el que se exportó armazon.step
 APRIETES = (-0.20, -0.15, -0.10, -0.05, 0.00, 0.05)
+APRIETES_CON_APOYOS = (-0.10, -0.05, 0.00)
 
 # Mismos valores que fuente/armazon.part.txt
 U = 50.0
@@ -31,6 +34,8 @@ POS = 35.0
 HOLGURA = 0.2
 TL = 2.5 - HOLGURA
 TR = 2.5 + HOLGURA
+APOYO = 0.1  # cada cara queda a 0,1 de la retícula: dos apoyos cierran los 0,2
+APOYO_Z = ((3.0, 14.0), (43.8, 48.0))  # a los dos lados de la cola de milano
 ZONA = (16.0, 21.0, 27.0, 32.0)  # empieza a subir, justa, justa, holgada
 
 
@@ -81,26 +86,45 @@ def cambia_apriete(pieza, apriete):
     return pieza
 
 
+def pone_apoyos(pieza):
+    """Resaltes con rampas en las cuatro caras, a la altura de la zona ajustada."""
+    y0, y1, y2, y3 = ZONA
+    for a, b in APOYO_Z:
+        for cara, sentido in ((0.1, -1), (U - 0.1, 1)):
+            fuera, dentro = cara + sentido * APOYO, cara - sentido * 0.5
+            contorno = [(dentro, y0), (cara, y0), (fuera, y1), (fuera, y2), (cara, y3), (dentro, y3)]
+            with BuildSketch(Plane.XY.offset(a)) as s:
+                Polygon(*contorno, align=None)
+            pieza += extrude(s.sketch, amount=b - a)
+            with BuildSketch(Plane.YZ.offset(a)) as s:
+                Polygon(*[(y, x) for x, y in contorno], align=None)
+            pieza += extrude(s.sketch, amount=b - a)
+    return pieza
+
+
 def texto(apriete):
     return "0,00" if apriete == 0 else f"{apriete:+.2f}".replace(".", ",")
 
 
-def graba(pieza, apriete):
-    costado = Plane(origin=(0.1, 20, 13.5), x_dir=(0, 0, 1), z_dir=(-1, 0, 0))
+def graba(pieza, apriete, y=20):
+    costado = Plane(origin=(0.1, y, 13.5), x_dir=(0, 0, 1), z_dir=(-1, 0, 0))
     with BuildSketch(costado) as s:
         Text(texto(apriete), font_size=7, font="DejaVu Sans", font_style=FontStyle.BOLD)
     return pieza - extrude(s.sketch, amount=-0.4)
 
 
-def tramo(apriete, grabado=True):
+def tramo(apriete, grabado=True, apoyos=False):
     """Tramo en la posición del modelo: frente en Y = 0."""
     armazon = import_step(str(ARMAZON)).solids()[0]
     pieza = armazon & caja((-5, 60), (-5, LARGO), (-5, 60))
     # Con el valor del modelo se deja el corte exacto, sin rehacer nada
     if abs(apriete - APRIETE_MODELO) > 1e-9:
         pieza = cambia_apriete(pieza, apriete)
+    if apoyos:
+        pieza = pone_apoyos(pieza)
     if grabado:
-        pieza = graba(pieza, apriete)
+        # Con apoyos, el número va más cerca del frente para no pisarlos
+        pieza = graba(pieza, apriete, y=8 if apoyos else 20)
     solidos = pieza.solids()
     if len(solidos) != 1 or not solidos[0].is_valid:
         raise RuntimeError(f"Tramo {texto(apriete)}: {len(solidos)} sólidos o geometría no válida")
@@ -112,18 +136,26 @@ def para_imprimir(pieza):
     return Pos(-U / 2, U / 2, 0) * Rot(90, 0, 0) * pieza
 
 
+def escribe(apriete, apoyos):
+    nombre = f"dos_tramos_apriete_{texto(apriete).replace(',', '.')}"
+    if apoyos:
+        nombre += "_con_apoyos"
+    pieza = para_imprimir(tramo(apriete, apoyos=apoyos))
+    # Dos copias iguales, separadas, en el centro de la cama de 256 mm
+    placa = Mesher()
+    for i, x in enumerate((128 - 35, 128 + 35), start=1):
+        copia = Pos(x, 128, 0) * pieza
+        copia.label = f"Tramo {i} · apriete {texto(apriete)}"
+        placa.add_shape(copia, linear_deflection=0.005, angular_deflection=0.1)
+    placa.write(str(AQUI / f"{nombre}.3mf"))
+    print(nombre)
+
+
 def main():
     for apriete in APRIETES:
-        nombre = f"dos_tramos_apriete_{texto(apriete).replace(',', '.')}"
-        pieza = para_imprimir(tramo(apriete))
-        # Dos copias iguales, separadas, en el centro de la cama de 256 mm
-        placa = Mesher()
-        for i, x in enumerate((128 - 35, 128 + 35), start=1):
-            copia = Pos(x, 128, 0) * pieza
-            copia.label = f"Tramo {i} · apriete {texto(apriete)}"
-            placa.add_shape(copia, linear_deflection=0.005, angular_deflection=0.1)
-        placa.write(str(AQUI / f"{nombre}.3mf"))
-        print(nombre)
+        escribe(apriete, apoyos=False)
+    for apriete in APRIETES_CON_APOYOS:
+        escribe(apriete, apoyos=True)
 
 
 if __name__ == "__main__":
