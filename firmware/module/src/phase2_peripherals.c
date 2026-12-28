@@ -8,7 +8,8 @@
 //   - Address jumpers PC0..PC4 (weights 1,2,4,8,16): closed to GND = bit set.
 //   - Pairing jumpers PC5 (JP7, left) and PD4 (JP8, down): closed to GND = set.
 //   - Limit switch on PD6, closed to GND = pressed = 0, 25 ms debounce.
-//   - The four SENSE pins PA1 (L), PA2 (R), PD2 (U), PD3 (D), printed every 200 ms.
+//   - The four SENSE pins, printed every 200 ms by face SEEN FROM THE FRONT:
+//     L = PA2 (J2), R = PA1 (J1), U = PD2 (J3), D = PD3 (J4). See faces.h.
 //
 // Not covered here: the RGB LED (needs the 2N7002 stage) and the bus.
 //
@@ -17,12 +18,16 @@
 #include "ch32fun.h"
 #include <stdio.h>
 
+#include "faces.h"
+
 #define DEBOUNCE_MS 25
 #define SENSE_PERIOD_MS 200
 
 static const uint8_t ADDR_PINS[5] = {PC0, PC1, PC2, PC3, PC4}; // weights 1,2,4,8,16
-static const uint8_t SENSE_PINS[4] = {PA1, PA2, PD2, PD3};     // L, R, U, D
-static const char SENSE_NAMES[4] = {'L', 'R', 'U', 'D'};
+static const char FACE_NAMES[BUS_FACE_COUNT] = {
+    [BUS_FACE_LEFT] = 'L', [BUS_FACE_RIGHT] = 'R',
+    [BUS_FACE_UP] = 'U', [BUS_FACE_DOWN] = 'D',
+};
 
 #define PIN_JP7_LEFT PC5
 #define PIN_JP8_DOWN PD4
@@ -52,8 +57,8 @@ static uint8_t read_address(void)
 static void print_sense(void)
 {
     printf("SENSE");
-    for (uint8_t i = 0; i < 4; i++)
-        printf(" %c=%d", SENSE_NAMES[i], funDigitalRead(SENSE_PINS[i]));
+    for (uint8_t f = 0; f < BUS_FACE_COUNT; f++)
+        printf(" %c=%d", FACE_NAMES[f], funDigitalRead(FACE_SENSE_PINS[f]));
     printf("\n");
 }
 
@@ -64,8 +69,8 @@ int main(void)
 
     for (uint8_t i = 0; i < 5; i++)
         pin_input_pullup(ADDR_PINS[i]);
-    for (uint8_t i = 0; i < 4; i++)
-        pin_input_pullup(SENSE_PINS[i]);
+    for (uint8_t f = 0; f < BUS_FACE_COUNT; f++)
+        pin_input_pullup(FACE_SENSE_PINS[f]);
     pin_input_pullup(PIN_JP7_LEFT);
     pin_input_pullup(PIN_JP8_DOWN);
     pin_input_pullup(PIN_SWITCH);

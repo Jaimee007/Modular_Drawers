@@ -82,7 +82,8 @@ Previstos, aún sin escribir: `phase5_sense` y `base_sense` (SENSE por DATA y co
 - **Archivo:** `firmware/module/src/phase2_peripherals.c`
 - **Salida:** `printf` por SWIO. Abre `minichlink -T` **antes** de probar: sin terminal, cada `printf` espera ~200 ms.
 - **Cableado:** puente a GND = bit a 1; final de carrera entre PD6 y GND; cada SENSE con 1 kΩ en serie.
-- **Criterio:** direcciones 1, 2, 21 y 31 se leen bien; con dirección 0 sale «unconfigured»; 50 aperturas y cierres del final de carrera dan **exactamente 100 eventos**; cada SENSE cambia a 0 solo al llevarlo a GND.
+- **Caras, vistas de frente:** `L` = PA2 (J2), `R` = PA1 (J1), `U` = PD2 (J3), `D` = PD3 (J4). Izquierda y derecha están intercambiadas respecto al esquema (`02_diseno_hardware.md` §9.1).
+- **Criterio:** direcciones 1, 2, 21 y 31 se leen bien; con dirección 0 sale «unconfigured»; 50 aperturas y cierres del final de carrera dan **exactamente 100 eventos**; cada SENSE cambia a 0 solo al llevarlo a GND, y **PA1 a GND pone `R=0`** (PA2, `L=0`).
 - **Fase del plan:** 2.2, 2.3 y 2.4.
 
 ### base_rgb_led

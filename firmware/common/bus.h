@@ -28,6 +28,18 @@ enum {
     BUS_CMD_IDENTIFY      = 0x07,
 };
 
+// Face numbers used by the SENSE commands. They are always the real faces of the
+// module SEEN FROM THE FRONT of the drawer unit. Each module translates them to
+// its own pins (firmware/module/include/faces.h), so the base must use them as
+// they arrive and never swap left and right itself.
+enum {
+    BUS_FACE_LEFT  = 0,
+    BUS_FACE_RIGHT = 1,
+    BUS_FACE_UP    = 2,
+    BUS_FACE_DOWN  = 3,
+    BUS_FACE_COUNT = 4,
+};
+
 // CRC-8, polynomial 0x07, init 0x00.
 static inline uint8_t bus_crc8(const uint8_t *data, uint8_t len)
 {

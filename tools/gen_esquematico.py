@@ -317,6 +317,7 @@ p.sub{{max-width:1500px;margin:0 auto 18px;color:#555}} table{{border-collapse:c
 .box{{background:#fff;max-width:1452px;margin:0 auto 28px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,.15)}}</style></head><body>
 <h1>Esquemático de referencia · cajonera modular (base + 2 cajones 1×1)</h1>
 <p class="sub">Revisión 0.2 · 24/10/2026 · Micro CH32V003F4P6, LED SKC6812RGBW. Conexión entre cajones con cable plano de 6 hilos (GND, 5V, DATA, SENSE, GND, 5V): coleta soldada en las caras derecha y superior, conector macho 2×3 en las caras izquierda e inferior. Las redes con el mismo nombre están conectadas.</p>
+<p class="sub"><b>Cuidado, izquierda y derecha:</b> este esquemático es anterior al intercambio. En la placa V2, vista de frente, la izquierda es J2 (PA2) y la derecha J1 (PA1). Para cablear SENSE vale docs/06_montaje_protoboard.md, apartado 2.3.</p>
 <div class="sheet">{hoja_inter()}</div>
 <div class="sheet">{hoja_cajon()}</div>
 <div class="sheet">{hoja_base()}</div>

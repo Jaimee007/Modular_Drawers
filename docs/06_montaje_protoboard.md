@@ -57,8 +57,10 @@ Cada unión lleva **1 kΩ a cada lado** (`plan_firmware.md` §5.1): pin → 1 k�
 
 | Unión | Un lado | Otro lado |
 |---|---|---|
-| Base → cajón A | SuperMini **GPIO1** (SENSE R) | TENSTAR A **PA1** (SENSE L) |
-| Cajón A → cajón B | TENSTAR A **PA2** (SENSE R) | TENSTAR B **PA1** (SENSE L) |
+| Base → cajón A | SuperMini **GPIO1** (derecha) | TENSTAR A **PA2** (izquierda) |
+| Cajón A → cajón B | TENSTAR A **PA1** (derecha) | TENSTAR B **PA2** (izquierda) |
+
+Izquierda y derecha son vistas de frente. En los módulos, PA1 es la **derecha** y PA2 la **izquierda**, porque la placa se monta mirando hacia atrás (`02_diseno_hardware.md` §9.1).
 
 Dejan sin conectar: GPIO0, GPIO3 y GPIO10 de la base, y PD2 y PD3 de las dos TENSTAR. Se usan en la prueba 4 de `plan_firmware.md` §5.0 (independencia de caras): deben seguir en 1 cuando actúa PA1/PA2.
 
@@ -90,8 +92,8 @@ Usa solo **PC0–PC4**. PD0 queda libre (en el diseño v2 es el LED azul).
    (banda a GPIO21)        ╰═════════════════════════╯
   GPIO20 ───────── DATA
 
-  GPIO1 ─1k─╌╌╌╌╌╌╌╌╌╌╌╌╌╌─1k─ PA1(L)
-                              PA2(R) ─1k─╌╌╌╌╌╌╌╌╌╌╌╌╌╌─1k─ PA1(L)
+  GPIO1 ─1k─╌╌╌╌╌╌╌╌╌╌╌╌╌╌─1k─ PA2(L)
+                              PA1(R) ─1k─╌╌╌╌╌╌╌╌╌╌╌╌╌╌─1k─ PA2(L)
   GND ═════════════════════ GND ═══════════════════════ GND ═══ GND WCH-LinkE
   3V3 ───────────────────── 3V3 ═══════════════════════ 3V3
                          PC0 ── GND                 PC1 ── GND   (direcciones 1 y 2)
@@ -118,8 +120,8 @@ Con el multímetro, **sin alimentar**:
 | 3V3 – GND | Alta resistencia (sin cortocircuito) |
 | DATA – 3V3 | ≈ 4,7 kΩ |
 | DATA – PD5 de cada TENSTAR | ≈ 1 kΩ |
-| GPIO1 de la base – PA1 de la TENSTAR A | ≈ 2 kΩ |
-| PA2 de la TENSTAR A – PA1 de la TENSTAR B | ≈ 2 kΩ |
+| GPIO1 de la base – PA2 de la TENSTAR A | ≈ 2 kΩ |
+| PA1 de la TENSTAR A – PA2 de la TENSTAR B | ≈ 2 kΩ |
 | Cada SENSE – DATA | Sin conexión |
 | Cada SENSE – otro SENSE | Sin conexión (salvo la unión de arriba) |
 

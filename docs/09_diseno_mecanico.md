@@ -35,8 +35,8 @@ Objetivo: que encajen entre sí, no se muevan y se suelten con facilidad.
 | Elemento | Centro (X, Y) |
 |---|---|
 | Taladros M2, Ø2,2 | (2,65, 2,58) y (37,35, 37,53) |
-| J1, izquierda | (4,90, 18,34) |
-| J2, derecha | (35,13, 20,12) |
+| J1, izquierda en la placa; derecha vista de frente | (4,90, 18,34) |
+| J2, derecha en la placa; izquierda vista de frente | (35,13, 20,12) |
 | J3, arriba | (20,00, 4,88) |
 | J4, abajo | (24,46, 34,85) |
 | J5, programación | (26,37, 14,28) |
@@ -93,7 +93,7 @@ Sin comprobar: la fuerza que aguanta el clip al tirar del módulo, el bloqueo de
 
 | # | Asunto | Qué hace falta |
 |---|---|---|
-| 1 | **J1 y J2 quedan en espejo.** La placa mira hacia atrás: vista de frente, J1 (izquierda) está a la derecha. Sin corregirlo, el mapa de posiciones sale invertido | Decidir si se intercambian izquierda y derecha en el firmware. Girar la placa invertiría arriba y abajo |
+| 1 | **J1 y J2 quedan en espejo.** La placa mira hacia atrás: vista de frente, J1 (izquierda) está a la derecha | **Resuelto en el firmware** (`02_diseno_hardware.md` §9.1). Falta comprobarlo con dos módulos reales |
 | 2 | Zona trasera de 25 mm | Medir el conector con el cable enchufado y doblado: hay unos 11 mm libres detrás de los conectores de la placa |
 | 3 | Holguras de la unión | Pieza de prueba y modelo de impresora |
 | 4 | Módulo base | La placa `base_perforada` actual (50 × 36 mm) no cabe en los 46 mm interiores. Faltan también las medidas de la plaquita USB-C |
