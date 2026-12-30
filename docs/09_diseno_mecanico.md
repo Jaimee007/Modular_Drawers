@@ -102,7 +102,9 @@ Los tramos de prueba ya están cortados a 35 mm en [`prueba_union/`](../Mecanica
 | Dos raíles por lado | 1,0 mm | 0,7 mm | 0,5 mm |
 | Un raíl con apoyos en las caras | 0,9 mm | 0,45 mm | 0 |
 
-Los **apoyos** son resaltes de 0,1 mm con rampas, a los dos lados de cada cola de milano y a la altura de la zona ajustada. Cierran los 0,2 mm entre caras y solo tocan en la posición final. No afectan a los pasos de cable, al clip ni al cajón. Están en los archivos `dos_tramos_apriete_*_con_apoyos.3mf`: **imprime primero el de -0,05**. Si entra forzado, pasa al de -0,10; si aún baila, al de 0,00. Aún no están en el modelo: se añadirán cuando la prueba los confirme.
+Los **apoyos** son resaltes de 0,1 mm con rampas, a los dos lados de cada cola de milano y a la altura de la zona ajustada. Cierran los 0,2 mm entre caras y solo tocan en la posición final. No afectan a los pasos de cable, al clip ni al cajón. Están en los archivos `dos_tramos_apriete_*_con_apoyos.3mf`: **empieza por -0,05**. Si entra forzado, pasa al de -0,10; si aún baila, al de 0,00. Aún no están en el modelo: se añadirán cuando la prueba los confirme.
+
+**Para gastar menos plástico**, usa `prueba_minima_*.3mf`: solo los dos costados que se unen, con el mismo perfil, clip y apoyos. Son unos 11 g frente a 38 g, y unos 45 min frente a 2 h 15 min o 2 h 30 min (estimado con PrusaSlicer, no con Bambu Studio). Son altas y estrechas: ponles un borde (*brim*) de 5 mm. Solo prueban la unión lateral; la de arriba usa el mismo perfil. Se pueden ver en 3D en <https://claude.ai/artifact/FzDwdtuaoA9NxvYpZboqiD> (privado del autor).
 
 El segundo raíl se descarta de momento: quita menos juego, añade rozamiento y el de abajo obligaría a subir otra franja del suelo del cajón.
 

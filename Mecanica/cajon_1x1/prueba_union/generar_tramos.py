@@ -5,6 +5,8 @@ Corta el armazón a 35 mm desde el frente, rehace la zona ajustada con cada
 valor de «Apriete de la unión» y graba ese valor en el costado izquierdo.
 Los archivos «con_apoyos» llevan además unos apoyos de 0,1 mm en las cuatro
 caras, para que los armazones se toquen también lejos de la cola de milano.
+Los archivos «prueba_minima» llevan lo mismo, pero solo los dos costados que
+se unen: gastan mucho menos plástico y prueban la unión lateral.
 
     pip install build123d
     python generar_tramos.py
@@ -36,6 +38,8 @@ TL = 2.5 - HOLGURA
 TR = 2.5 + HOLGURA
 APOYO = 0.1  # cada cara queda a 0,1 de la retícula: dos apoyos cierran los 0,2
 APOYO_Z = ((3.0, 14.0), (43.8, 48.0))  # a los dos lados de la cola de milano
+LARGO_MINIMO = 33.0  # la zona ajustada acaba en 32
+FONDO_CANAL = 6.5  # restos de techo y suelo que mantienen rígido cada costado
 ZONA = (16.0, 21.0, 27.0, 32.0)  # empieza a subir, justa, justa, holgada
 
 
@@ -151,11 +155,43 @@ def escribe(apriete, apoyos):
     print(nombre)
 
 
+def tramo_minimo(apriete):
+    """Los dos costados que se unen, en la posición del modelo: ranura y lengüeta."""
+    pieza = tramo(apriete, grabado=False, apoyos=True)
+    y, z = (-5, LARGO_MINIMO), (-1, U - 0.1)
+    # El corte deja suelto el labio del canal del LED: se queda solo el costado
+    ranura = (pieza & caja((-1, FONDO_CANAL), y, z)).solids().sort_by(lambda p: p.volume)[-1]
+    lengua = pieza & caja((U - FONDO_CANAL, U + 5), y, z)
+    # La ranura lleva el número por dentro; la lengüeta va sin número
+    dentro = Plane(origin=(2, 23, 15), x_dir=(0, 0, 1), z_dir=(1, 0, 0))
+    with BuildSketch(dentro) as s:
+        Text(texto(apriete), font_size=6, font="DejaVu Sans", font_style=FontStyle.BOLD)
+    ranura += extrude(s.sketch, amount=0.4)
+    for p in (ranura, lengua):
+        if len(p.solids()) != 1 or not p.solids()[0].is_valid:
+            raise RuntimeError(f"Mínima {texto(apriete)}: {len(p.solids())} sólidos o geometría no válida")
+    return ranura.solids()[0], lengua.solids()[0]
+
+
+def escribe_minimo(apriete):
+    nombre = f"prueba_minima_{texto(apriete).replace(',', '.')}"
+    placa = Mesher()
+    for x, etiqueta, pieza in zip((118, 142), ("Ranura", "Lengüeta"), tramo_minimo(apriete)):
+        pieza = para_imprimir(pieza)
+        c = pieza.bounding_box().center()
+        copia = Pos(x - c.X, 128 - c.Y, 0) * pieza
+        copia.label = f"{etiqueta} · apriete {texto(apriete)}"
+        placa.add_shape(copia, linear_deflection=0.005, angular_deflection=0.1)
+    placa.write(str(AQUI / f"{nombre}.3mf"))
+    print(nombre)
+
+
 def main():
     for apriete in APRIETES:
         escribe(apriete, apoyos=False)
     for apriete in APRIETES_CON_APOYOS:
         escribe(apriete, apoyos=True)
+        escribe_minimo(apriete)
 
 
 if __name__ == "__main__":
