@@ -29,6 +29,7 @@ LARGO = 35.0
 APRIETE_MODELO = -0.10  # con el que se exportó armazon.step
 APRIETES = (-0.20, -0.15, -0.10, -0.05, 0.00, 0.05)
 APRIETES_CON_APOYOS = (-0.10, -0.05, 0.00)
+APRIETES_MINIMOS = (-0.10, -0.05, -0.02, 0.00)
 
 # Mismos valores que fuente/armazon.part.txt
 U = 50.0
@@ -155,32 +156,49 @@ def escribe(apriete, apoyos):
     print(nombre)
 
 
-def tramo_minimo(apriete):
+def tramo_minimo(apriete, etiqueta=None):
     """Los dos costados que se unen, en la posición del modelo: ranura y lengüeta."""
     pieza = tramo(apriete, grabado=False, apoyos=True)
     y, z = (-5, LARGO_MINIMO), (-1, U - 0.1)
     # El corte deja suelto el labio del canal del LED: se queda solo el costado
     ranura = (pieza & caja((-1, FONDO_CANAL), y, z)).solids().sort_by(lambda p: p.volume)[-1]
     lengua = pieza & caja((U - FONDO_CANAL, U + 5), y, z)
-    # La ranura lleva el número por dentro; la lengüeta va sin número
-    dentro = Plane(origin=(2, 23, 15), x_dir=(0, 0, 1), z_dir=(1, 0, 0))
-    with BuildSketch(dentro) as s:
-        Text(texto(apriete), font_size=6, font="DejaVu Sans", font_style=FontStyle.BOLD)
-    ranura += extrude(s.sketch, amount=0.4)
+    # Las dos llevan por dentro un número en relieve
+    numero = texto(apriete) if etiqueta is None else etiqueta
+    for cara, sentido in ((2, 1), (U - 2, -1)):
+        dentro = Plane(origin=(cara, 23, 15), x_dir=(0, 0, sentido), z_dir=(sentido, 0, 0))
+        with BuildSketch(dentro) as s:
+            Text(numero, font_size=6, font="DejaVu Sans", font_style=FontStyle.BOLD)
+        relieve = extrude(s.sketch, amount=0.4)
+        if sentido > 0:
+            ranura += relieve
+        else:
+            lengua += relieve
     for p in (ranura, lengua):
         if len(p.solids()) != 1 or not p.solids()[0].is_valid:
             raise RuntimeError(f"Mínima {texto(apriete)}: {len(p.solids())} sólidos o geometría no válida")
     return ranura.solids()[0], lengua.solids()[0]
 
 
-def escribe_minimo(apriete):
+def escribe_minimo(apriete, otro=None):
+    """Ranura y lengüeta con un apriete; con «otro», una segunda lengüeta.
+
+    El apriete de una pareja es la media de los de sus dos piezas. La segunda
+    lengüeta se hace para que, con esta ranura, la pareja tenga el valor «otro».
+    """
     nombre = f"prueba_minima_{texto(apriete).replace(',', '.')}"
+    ranura, lengua = tramo_minimo(apriete)
+    piezas = [(f"Ranura · {texto(apriete)}", ranura), (f"Lengüeta · {texto(apriete)}", lengua)]
+    if otro is not None:
+        nombre += f"_y_{texto(otro).replace(',', '.')}"
+        piezas.append((f"Lengüeta · {texto(otro)}", tramo_minimo(2 * otro - apriete, texto(otro))[1]))
     placa = Mesher()
-    for x, etiqueta, pieza in zip((118, 142), ("Ranura", "Lengüeta"), tramo_minimo(apriete)):
+    for i, (etiqueta, pieza) in enumerate(piezas):
         pieza = para_imprimir(pieza)
         c = pieza.bounding_box().center()
+        x = 128 + 24 * (i - (len(piezas) - 1) / 2)
         copia = Pos(x - c.X, 128 - c.Y, 0) * pieza
-        copia.label = f"{etiqueta} · apriete {texto(apriete)}"
+        copia.label = etiqueta
         placa.add_shape(copia, linear_deflection=0.005, angular_deflection=0.1)
     placa.write(str(AQUI / f"{nombre}.3mf"))
     print(nombre)
@@ -191,7 +209,9 @@ def main():
         escribe(apriete, apoyos=False)
     for apriete in APRIETES_CON_APOYOS:
         escribe(apriete, apoyos=True)
+    for apriete in APRIETES_MINIMOS:
         escribe_minimo(apriete)
+    escribe_minimo(-0.02, otro=0.03)
 
 
 if __name__ == "__main__":

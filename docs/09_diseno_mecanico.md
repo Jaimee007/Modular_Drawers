@@ -106,6 +106,16 @@ Los **apoyos** son resaltes de 0,1 mm con rampas, a los dos lados de cada cola d
 
 **Para gastar menos plástico**, usa `prueba_minima_*.3mf`: solo los dos costados que se unen, con el mismo perfil, clip y apoyos. Son unos 11 g frente a 38 g, y unos 45 min frente a 2 h 15 min o 2 h 30 min (estimado con PrusaSlicer, no con Bambu Studio). Son altas y estrechas: ponles un borde (*brim*) de 5 mm. Solo prueban la unión lateral; la de arriba usa el mismo perfil. Se pueden ver en 3D en <https://claude.ai/artifact/FzDwdtuaoA9NxvYpZboqiD> (privado del autor).
 
+**Resultado del 1 de enero de 2027.** Con 0,05 mm (archivo sin confirmar) sigue bailando mucho y Jaime pide 0,02. Son milímetros por flanco: 0,05 en cada lado de la lengüeta, 0,10 entre los dos. Los apoyos quedan a 0 en el modelo. Vaivén calculado en el borde de la prueba mínima, subiendo y bajando, según lo que la impresión salga más suelta que el modelo:
+
+| La impresión sale | Holgura 0,05 | Holgura 0,02 | Apriete +0,03 |
+|---|---|---|---|
+| Exacta | 0,9 mm | 0,4 mm | 0 |
+| 0,03 mm más suelta por cara | 1,4 mm | 1,2 mm | 0,3 mm |
+| 0,05 mm más suelta por cara | 1,5 mm | 1,5 mm | 0,85 mm |
+
+`prueba_minima_-0.02.3mf` lleva la pareja con 0,02. `prueba_minima_-0.02_y_+0.03.3mf` añade una segunda lengüeta que, con la misma ranura, aprieta 0,03 mm por flanco. El apriete de una pareja es la media de los de sus dos piezas. Son unos 11 y 17 g con borde.
+
 El segundo raíl se descarta de momento: quita menos juego, añade rozamiento y el de abajo obligaría a subir otra franja del suelo del cajón.
 
 El plástico engorda algo al imprimir, así que la holgura real será menor. Usa el mismo filamento y perfil que en los armazones. El armazón entero tiene dos zonas ajustadas por lengüeta y el tramo solo una: costará más de deslizar. El tramo tampoco prueba el bloqueo del clip por el cajón.
